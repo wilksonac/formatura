@@ -1483,6 +1483,17 @@
                                                         <span class="ml-2 text-xs font-medium text-gray-700">Autoriza o uso de imagem para portfólio e redes sociais?</span>
                                                     </label>
                                                 </div>
+                                                <div class="pt-2 p-3 bg-emerald-50/80 border border-emerald-200 rounded-xl">
+                                                    <label class="flex items-center cursor-pointer select-none">
+                                                        <input type="checkbox" id="contrato-sync-financeiro" class="rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4" checked>
+                                                        <span class="ml-2 text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                                                            <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-600"></i> Lançar direto no Financeiro (Valor Pago R$ 0,00)
+                                                        </span>
+                                                    </label>
+                                                    <p class="text-[11px] text-emerald-700 ml-6 mt-0.5">
+                                                        Cria ou atualiza automaticamente o aluno na lista do financeiro com o valor total do contrato e status Pendente.
+                                                    </p>
+                                                </div>
                                             </div>
                                         </div>
 
@@ -1775,22 +1786,22 @@
                         <form id="form-financeiro">
                             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                                 <div>
-                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Aluno (Com Contrato)</label>
-                                    <select id="financeiro-aluno" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500" required>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Aluno (Com Contrato / Cadastro)</label>
+                                    <select id="financeiro-aluno" onchange="window.app.onSelectAlunoFinanceiro(this.value)" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500" required>
                                         <option value="">Selecione o Aluno</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Valor Total do Pacote (R$)</label>
-                                    <input type="number" step="0.01" id="financeiro-valor-total" placeholder="Ex: 450.00" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500" required>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Valor Total do Pacote / Contrato (R$)</label>
+                                    <input type="number" step="0.01" id="financeiro-valor-total" placeholder="Ex: 2400.00" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 font-bold" required>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-600 mb-1">1º Pagamento / Entrada (R$)</label>
-                                    <input type="number" step="0.01" id="financeiro-valor-pago" placeholder="0.00" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500" required>
+                                    <input type="number" step="0.01" id="financeiro-valor-pago" placeholder="0.00" value="0.00" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500" required>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-600 mb-1">Status</label>
-                                    <select id="financeiro-status" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500" required>
+                                    <select id="financeiro-status" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 font-medium" required>
                                         <option value="Pendente">Pendente</option>
                                         <option value="Pago Parcialmente">Pago Parcialmente</option>
                                         <option value="Pago">Pago</option>
@@ -3589,11 +3600,23 @@
 
                 // Alunos Select no Financeiro
                 const financeiroAlunoSelect = document.getElementById('financeiro-aluno');
-                const alunosComContrato = dbState.alunos.filter(pertenceATurmaAtiva).filter(hasContract);
+                const alunosParaFinanceiro = dbState.alunos.filter(pertenceATurmaAtiva);
                 if (financeiroAlunoSelect) {
                     const selVal = financeiroAlunoSelect.value;
-                    financeiroAlunoSelect.innerHTML = '<option value="">Selecione o Aluno (Com Contrato)</option>' +
-                        alunosComContrato.map(a => `<option value="${a.id}">${a.nome} (Resp: ${a.pai || '---'}) - ${getNomeTurma(a.turmaId)}</option>`).join('');
+                    financeiroAlunoSelect.innerHTML = '<option value="">Selecione o Aluno...</option>' +
+                        alunosParaFinanceiro.map(a => {
+                            const contrato = dbState.contratosGerados.find(c => c.alunoId === a.id || (c.alunoNome && c.alunoNome.trim().toLowerCase() === (a.nome || '').trim().toLowerCase()));
+                            const fin = dbState.financeiro.find(f => f.alunoId === a.id);
+                            let tagInfo = '';
+                            if (fin) {
+                                tagInfo = ` [Financeiro: R$ ${parseFloat(fin.total || 0).toFixed(2).replace('.', ',')} - ${fin.status || 'Pendente'}]`;
+                            } else if (contrato && contrato.valor) {
+                                tagInfo = ` [Contrato: R$ ${parseFloat(contrato.valor || 0).toFixed(2).replace('.', ',')}]`;
+                            } else if (hasContract(a)) {
+                                tagInfo = ' [Com Contrato]';
+                            }
+                            return `<option value="${a.id}">${a.nome}${tagInfo} (Resp: ${a.pai || '---'}) - ${getNomeTurma(a.turmaId)}</option>`;
+                        }).join('');
                     financeiroAlunoSelect.value = selVal;
                 }
 
@@ -3856,30 +3879,75 @@
                 }, this); 
             });
 
-            document.getElementById('form-financeiro').addEventListener('submit', function(e) { 
+            document.getElementById('form-financeiro').addEventListener('submit', async function(e) { 
                 e.preventDefault(); 
+                if (!userId) return;
                 const alunoId = this.elements['financeiro-aluno'].value;
+                if (!alunoId) return;
+
                 const total = parseFloat(this.elements['financeiro-valor-total'].value) || 0;
                 const pago = parseFloat(this.elements['financeiro-valor-pago'].value) || 0;
                 const status = this.elements['financeiro-status'].value;
-                
-                const historico = [];
-                if (pago > 0) {
-                    historico.push({
-                        valor: pago,
-                        data: new Date().toISOString(),
-                        metodo: 'Entrada / 1º Pagamento',
-                        obs: 'Lançamento Inicial'
-                    });
-                }
+                const aluno = dbState.alunos.find(a => a.id === alunoId);
+                const turmaId = aluno ? (aluno.turmaId || DEFAULT_LEGACY_TURMA.id) : (activeTurmaId !== 'ALL' ? activeTurmaId : DEFAULT_LEGACY_TURMA.id);
 
-                handleFormSubmit('financeiro', { 
-                    alunoId, 
-                    total, 
-                    pago, 
-                    status,
-                    historico
-                }, this); 
+                try {
+                    const existingItem = dbState.financeiro.find(f => f.alunoId === alunoId);
+                    if (existingItem) {
+                        let historico = Array.isArray(existingItem.historico) ? [...existingItem.historico] : [];
+                        const pagoAnterior = parseFloat(existingItem.pago || 0);
+                        if (pago > pagoAnterior) {
+                            historico.push({
+                                valor: pago - pagoAnterior,
+                                data: new Date().toISOString(),
+                                metodo: 'Ajuste / Pagamento',
+                                obs: 'Lançamento via Painel Financeiro'
+                            });
+                        }
+                        const totalExtras = existingItem.extrasFotos?.totalExtras || 0;
+                        await updateDoc(doc(db, `users/${userId}/financeiro/${existingItem.id}`), {
+                            total: total + totalExtras,
+                            totalBase: total,
+                            pago: pago,
+                            status: status,
+                            historico: historico,
+                            turmaId: turmaId
+                        });
+                    } else {
+                        const historico = [];
+                        if (pago > 0) {
+                            historico.push({
+                                valor: pago,
+                                data: new Date().toISOString(),
+                                metodo: 'Entrada / 1º Pagamento',
+                                obs: 'Lançamento Inicial'
+                            });
+                        }
+                        await addDoc(collection(db, `users/${userId}/financeiro`), {
+                            alunoId: alunoId,
+                            total: total,
+                            totalBase: total,
+                            pago: pago,
+                            status: status,
+                            historico: historico,
+                            turmaId: turmaId
+                        });
+                    }
+
+                    // Garantir que aluno tem temContrato: true
+                    if (aluno && !aluno.temContrato) {
+                        await updateDoc(doc(db, `users/${userId}/alunos/${aluno.id}`), { temContrato: true });
+                    }
+
+                    this.reset();
+                    if (document.getElementById('financeiro-valor-pago')) {
+                        document.getElementById('financeiro-valor-pago').value = '0.00';
+                    }
+                    populateDropdowns();
+                } catch (error) {
+                    console.error("Erro ao salvar financeiro:", error);
+                    alert("Erro ao salvar lançamento financeiro.");
+                }
             });
 
             // Submit de Custo com Tipo e Freelancer
@@ -4161,6 +4229,49 @@
                     if (inp) inp.value = '';
                     renderFinanceiro();
                     lucide.createIcons();
+                },
+                onSelectAlunoFinanceiro: (alunoId) => {
+                    const totalInput = document.getElementById('financeiro-valor-total');
+                    const pagoInput = document.getElementById('financeiro-valor-pago');
+                    const statusSelect = document.getElementById('financeiro-status');
+
+                    if (!alunoId) {
+                        if (totalInput) totalInput.value = '';
+                        if (pagoInput) pagoInput.value = '0.00';
+                        if (statusSelect) statusSelect.value = 'Pendente';
+                        return;
+                    }
+
+                    const aluno = dbState.alunos.find(a => a.id === alunoId);
+                    if (!aluno) return;
+
+                    // 1. Se já existe registro no financeiro para este aluno
+                    const finExistente = dbState.financeiro.find(f => f.alunoId === alunoId);
+                    if (finExistente) {
+                        if (totalInput) totalInput.value = parseFloat(finExistente.totalBase || finExistente.total || 0).toFixed(2);
+                        if (pagoInput) pagoInput.value = parseFloat(finExistente.pago || 0).toFixed(2);
+                        if (statusSelect) statusSelect.value = finExistente.status || 'Pendente';
+                        return;
+                    }
+
+                    // 2. Se existe contrato gerado para este aluno
+                    const contrato = dbState.contratosGerados.find(c => c.alunoId === alunoId || (c.alunoNome && c.alunoNome.trim().toLowerCase() === (aluno.nome || '').trim().toLowerCase()));
+                    if (contrato && contrato.valor) {
+                        if (totalInput) totalInput.value = parseFloat(contrato.valor).toFixed(2);
+                        if (pagoInput) pagoInput.value = '0.00';
+                        if (statusSelect) statusSelect.value = 'Pendente';
+                        return;
+                    }
+
+                    // 3. Fallback: Se houver pacote cadastrado
+                    if (dbState.pacotes.length > 0) {
+                        if (totalInput) totalInput.value = parseFloat(dbState.pacotes[0].valor || 0).toFixed(2);
+                        if (pagoInput) pagoInput.value = '0.00';
+                        if (statusSelect) statusSelect.value = 'Pendente';
+                    } else {
+                        if (pagoInput) pagoInput.value = '0.00';
+                        if (statusSelect) statusSelect.value = 'Pendente';
+                    }
                 },
                 setFinanceiroStatusFilter: (status) => {
                     filterState.financeiroStatus = status;
@@ -4468,8 +4579,9 @@
                                 await updateDoc(doc(db, `users/${userId}/alunos/${targetAluno.id}`), updateAlunoPayload);
                             }
 
-                            // --- SINCRONIZAÇÃO AUTOMÁTICA COM O FINANCEIRO COM O VALOR DO CONTRATO ---
-                            if (alunoSelectedId) {
+                            // --- SINCRONIZAÇÃO COM O FINANCEIRO COM O VALOR DO CONTRATO ---
+                            const syncFinanceiro = document.getElementById('contrato-sync-financeiro') ? document.getElementById('contrato-sync-financeiro').checked : true;
+                            if (syncFinanceiro && alunoSelectedId) {
                                 const finExistente = dbState.financeiro.find(f => f.alunoId === alunoSelectedId);
                                 if (finExistente) {
                                     // Se já existe lançamento, atualiza o valor total com o valor contratado (mantendo eventuais fotos extras e pagamentos já realizados)
@@ -4484,7 +4596,7 @@
                                         status: novoStatus
                                     });
                                 } else {
-                                    // Cria novo lançamento financeiro com o valor exato do contrato
+                                    // Cria novo lançamento financeiro com o valor exato do contrato e pago 0.00
                                     await addDoc(collection(db, `users/${userId}/financeiro`), {
                                         alunoId: alunoSelectedId,
                                         total: valor,
@@ -4872,6 +4984,12 @@ _Wilkson Fotografias • WhatsApp: (81) 98845-6625_`;
                     if (form) form.reset();
                     const selectAluno = document.getElementById('contrato-select-aluno');
                     if (selectAluno) selectAluno.value = '';
+                    if (document.getElementById('contrato-sync-financeiro')) {
+                        document.getElementById('contrato-sync-financeiro').checked = true;
+                    }
+                    if (document.getElementById('contrato-direito-imagem')) {
+                        document.getElementById('contrato-direito-imagem').checked = true;
+                    }
                     
                     contractSignatures = {
                         contratante: { assinado: false, imagem: null, hash: null, dataHora: null, nome: '', doc: '' },

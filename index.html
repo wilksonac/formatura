@@ -307,7 +307,7 @@
                         <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 flex items-center gap-1">
                             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Seu Progresso Individual
                         </span>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Suas marcações são independentes e não interferem nas outras 4 pessoas.</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Suas marcações são independentes e não interferem nas outras 5 pessoas.</p>
                     </div>
                     <div class="text-right">
                         <span id="pub-chk-percent" class="text-2xl font-black text-teal-700 leading-none">0%</span>
@@ -1936,7 +1936,7 @@
                     </div>
                 </div>
 
-                <!-- SECTION: CHECKLIST SEM LOGIN (5 PESSOAS INDEPENDENTES) -->
+                <!-- SECTION: CHECKLIST SEM LOGIN (6 PESSOAS INDEPENDENTES) -->
                 <div id="section-checklist-publico" class="content-section hidden space-y-6">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
@@ -1944,7 +1944,7 @@
                                 <span class="p-2 bg-teal-100 text-teal-700 rounded-xl"><i data-lucide="list-checks" class="w-6 h-6"></i></span>
                                 Checklist de Alunos (Sem Login)
                             </h1>
-                            <p class="text-sm text-gray-500 mt-1">Gere uma aba pública para <strong>5 pessoas acessarem simultaneamente sem login</strong>, com marcações 100% independentes.</p>
+                            <p class="text-sm text-gray-500 mt-1">Gere links curtos para <strong>6 pessoas acessarem simultaneamente sem login</strong>, com marcações 100% independentes.</p>
                         </div>
                     </div>
 
@@ -1974,12 +1974,12 @@
                                 </div>
                             </div>
 
-                            <!-- 5 Pessoas / Acessos Independentes -->
+                            <!-- 6 Pessoas / Acessos Independentes -->
                             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
                                 <label class="block text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
-                                    <i data-lucide="users" class="w-4 h-4 text-teal-600"></i> Identificação das 5 Pessoas (Cada acesso marca de forma independente):
+                                    <i data-lucide="users" class="w-4 h-4 text-teal-600"></i> Identificação das 6 Pessoas (Cada acesso marca de forma independente):
                                 </label>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
                                     <div>
                                         <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 1</span>
                                         <input type="text" id="pub-admin-op-1" value="Pessoa 1" placeholder="Ex: Fotógrafo 1" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
@@ -1998,14 +1998,18 @@
                                     </div>
                                     <div>
                                         <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 5</span>
-                                        <input type="text" id="pub-admin-op-5" value="Pessoa 5" placeholder="Ex: Coordenação" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
+                                        <input type="text" id="pub-admin-op-5" value="Pessoa 5" placeholder="Ex: Recepção" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 6</span>
+                                        <input type="text" id="pub-admin-op-6" value="Pessoa 6" placeholder="Ex: Coordenação" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
                                     </div>
                                 </div>
                             </div>
 
                             <div class="flex flex-wrap justify-between items-center gap-3 pt-1">
                                 <span class="text-xs text-slate-500 flex items-center gap-1.5">
-                                    <i data-lucide="info" class="w-4 h-4 text-teal-600"></i> Cada link abre direto no checklist sem pedir senha.
+                                    <i data-lucide="info" class="w-4 h-4 text-teal-600"></i> Gera links curtos prontos para enviar no WhatsApp sem pedir senha.
                                 </span>
                                 <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition shadow flex items-center gap-2">
                                     <i data-lucide="rocket" class="w-4 h-4"></i> Publicar Checklist Sem Login
@@ -2014,7 +2018,7 @@
                         </form>
                     </div>
 
-                    <!-- Card 2: Painel de Links e Acompanhamento das 5 Pessoas -->
+                    <!-- Card 2: Painel de Links e Acompanhamento das 6 Pessoas -->
                     <div id="pub-admin-active-panel" class="hidden space-y-5">
                         <!-- Renderizado dinamicamente via renderPublicChecklistAdmin() -->
                     </div>
@@ -2026,7 +2030,7 @@
                                 <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
                                     <i data-lucide="folder-open" class="w-4 h-4 text-teal-600"></i> Checklists Publicados (Sem Login)
                                 </h2>
-                                <p class="text-xs text-slate-500">Selecione um checklist para ver os 5 links independentes ou atualizar a lista de alunos</p>
+                                <p class="text-xs text-slate-500">Selecione um checklist para ver os 6 links curtos independentes ou atualizar a lista de alunos</p>
                             </div>
                         </div>
                         <div id="pub-admin-list" class="divide-y divide-slate-100">
@@ -2034,21 +2038,18 @@
                         </div>
                     </div>
 
-                    <!-- Dica Opcional: Regra do Firebase para Acompanhamento Ao Vivo -->
-                    <details class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+                    <!-- Regra do Firebase para Links Curtos Sem Login e Acompanhamento Ao Vivo -->
+                    <details class="bg-white rounded-2xl border border-blue-200 shadow-2xs overflow-hidden">
                         <summary class="p-4 cursor-pointer text-xs font-bold text-slate-700 flex items-center justify-between hover:bg-slate-50 transition select-none">
                             <span class="flex items-center gap-2">
                                 <i data-lucide="cloud" class="w-4 h-4 text-blue-600"></i>
-                                Configuração Opcional do Firebase (para acompanhar os 5 celulares ao vivo no seu painel)
+                                Regra do Firebase para Acesso Sem Login com Links Curtos (6 celulares ao vivo)
                             </span>
                             <span class="text-[11px] text-teal-700 font-semibold">Expandir ▾</span>
                         </summary>
                         <div class="p-4 pt-0 border-t border-slate-100 space-y-3 text-xs text-slate-600">
                             <p class="pt-3">
-                                <strong>Importante:</strong> Os links gerados acima <strong>já funcionam imediatamente sem login</strong> (a lista de alunos vai embutida de forma segura no link e os checks ficam salvos independentemente no aparelho de cada uma das 5 pessoas).
-                            </p>
-                            <p>
-                                Se você também quiser <strong>acompanhar o progresso das 5 pessoas em tempo real</strong> aqui no painel Admin e permitir que elas acessem pela aba "Checklist (Sem Login)" na tela inicial sem precisar do link completo, adicione a regra abaixo em <em>Firebase Console → Firestore Database → Regras</em>:
+                                Para que os <strong>links curtos</strong> carreguem a lista de alunos sem pedir login em qualquer celular e sincronizem o progresso das <strong>6 pessoas ao vivo</strong> no seu painel, verifique se a regra abaixo está adicionada em <em>Firebase Console → Firestore Database → Regras</em>:
                             </p>
                             <div class="relative">
                                 <pre id="firebase-public-rule-snippet" class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl font-mono text-[11px] overflow-x-auto">match /public_checklists/{document=**} {
@@ -2439,7 +2440,12 @@
             let currentDiplomaAlunoId = null;
             let currentDiplomaTurmaId = 'ALL';
 
-            // Estado do Checklist Público (Sem Login — 5 Pessoas Independentes)
+            // Estado do Checklist Público (Sem Login — 6 Pessoas Independentes)
+            const DEFAULT_PUBLIC_OPERATORS = ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5', 'Pessoa 6'];
+            function normalizePublicOperators(ops) {
+                if (!Array.isArray(ops)) return [...DEFAULT_PUBLIC_OPERATORS];
+                return DEFAULT_PUBLIC_OPERATORS.map((def, i) => (ops[i] && String(ops[i]).trim()) ? String(ops[i]).trim() : def);
+            }
             let isPublicChecklistMode = false;
             let adminSelectedPublicChecklistId = null;
             let unsubscribePublicDoc = null;
@@ -2451,7 +2457,7 @@
                 titulo: 'Checklist de Alunos',
                 turmaNome: '',
                 alunos: [],
-                operators: ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5'],
+                operators: [...DEFAULT_PUBLIC_OPERATORS],
                 operatorKey: null,
                 operatorName: null,
                 checks: {}, // { [alunoId]: { checked: true, at: '14:30' } }
@@ -7575,7 +7581,7 @@ WhatsApp: (81) 98845-6625`;
                             const fakeBase = raw.startsWith('http') ? raw : ('https://local/' + raw.replace(/^\/+/, ''));
                             const urlObj = new URL(fakeBase);
                             shareId = urlObj.searchParams.get('checklist');
-                            pessoaParam = urlObj.searchParams.get('pessoa');
+                            pessoaParam = urlObj.searchParams.get('p') || urlObj.searchParams.get('pessoa');
                             if (urlObj.hash && urlObj.hash.includes('d=')) {
                                 encodedData = urlObj.hash.split('d=')[1].split('&')[0];
                             }
@@ -7610,7 +7616,7 @@ WhatsApp: (81) 98845-6625`;
 
                     let loadedData = null;
 
-                    // 1. Tenta decodificar dados embutidos no link (#d=...)
+                    // 1. Tenta decodificar dados embutidos no link (#d=...) caso seja um link antigo
                     if (encodedData) {
                         const decoded = decodePublicPayload(encodedData);
                         if (decoded && Array.isArray(decoded.a)) {
@@ -7618,7 +7624,7 @@ WhatsApp: (81) 98845-6625`;
                                 id: decoded.id || shareId || 'chk_local',
                                 titulo: decoded.t || 'Checklist de Alunos',
                                 turmaNome: decoded.tm || 'Turma Geral',
-                                operators: Array.isArray(decoded.ops) && decoded.ops.length === 5 ? decoded.ops : ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5'],
+                                operators: normalizePublicOperators(decoded.ops),
                                 alunos: decoded.a.map((row, idx) => ({
                                     id: row[0] || `al_${idx}`,
                                     nome: row[1] || 'Aluno',
@@ -7638,7 +7644,10 @@ WhatsApp: (81) 98845-6625`;
                             if (rawCache) {
                                 const cacheObj = JSON.parse(rawCache);
                                 if (cacheObj && cacheObj[shareId]) {
-                                    loadedData = cacheObj[shareId];
+                                    loadedData = {
+                                        ...cacheObj[shareId],
+                                        operators: normalizePublicOperators(cacheObj[shareId].operators)
+                                    };
                                 }
                             }
                         } catch (e) {}
@@ -7646,6 +7655,7 @@ WhatsApp: (81) 98845-6625`;
 
                     // 3. Tenta carregar em tempo real do Firestore (public_checklists/{shareId})
                     let cloudDocLoaded = false;
+                    let permissionBlocked = false;
                     if (shareId) {
                         try {
                             const snap = await getDoc(doc(db, 'public_checklists', shareId));
@@ -7655,28 +7665,35 @@ WhatsApp: (81) 98845-6625`;
                                     id: snap.id,
                                     titulo: d.titulo || 'Checklist de Alunos',
                                     turmaNome: d.turmaNome || 'Turma Geral',
-                                    operators: Array.isArray(d.operators) && d.operators.length === 5 ? d.operators : ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5'],
+                                    operators: normalizePublicOperators(d.operators),
                                     alunos: Array.isArray(d.alunos) ? d.alunos : []
                                 };
                                 cloudDocLoaded = true;
                             }
                         } catch (err) {
-                            console.info('Modo offline/local ativo para checklist público:', err?.code || err);
+                            if (err && (err.code === 'permission-denied' || String(err).includes('permission'))) {
+                                permissionBlocked = true;
+                            }
+                            console.info('Aviso ao carregar checklist público da nuvem:', err?.code || err);
                         }
                     }
 
                     if (!loadedData) {
                         publicChecklistState.shareId = shareId;
                         publicChecklistState.alunos = [];
-                        document.getElementById('pub-chk-title').innerText = 'Checklist não encontrado';
-                        document.getElementById('pub-chk-subtitle').innerText = 'Verifique se o link está completo ou peça um novo link ao organizador.';
+                        document.getElementById('pub-chk-title').innerText = permissionBlocked ? 'Acesso público pendente no Firebase' : 'Checklist não encontrado';
+                        document.getElementById('pub-chk-subtitle').innerText = permissionBlocked
+                            ? 'O administrador precisa liberar a regra public_checklists no Firebase Console.'
+                            : 'Verifique se o link está correto ou peça um novo link ao organizador.';
                         document.getElementById('pub-chk-list').innerHTML = `
                             <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-3">
                                 <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
                                     <i data-lucide="alert-circle" class="w-6 h-6"></i>
                                 </div>
-                                <h3 class="text-base font-bold text-slate-900">Não foi possível carregar este checklist</h3>
-                                <p class="text-xs text-slate-500 max-w-sm mx-auto">Peça ao organizador para enviar novamente o link completo do checklist ou liberar o acesso público no painel.</p>
+                                <h3 class="text-base font-bold text-slate-900">${permissionBlocked ? 'Falta liberar o acesso sem login no Firebase' : 'Não foi possível carregar este checklist'}</h3>
+                                <p class="text-xs text-slate-500 max-w-sm mx-auto">${permissionBlocked
+                                    ? 'Avise o administrador para copiar a regra "public_checklists" na aba Checklist Sem Login e colar no Firebase Console → Firestore → Regras.'
+                                    : 'Verifique se o link está correto ou peça ao organizador para republicar o checklist.'}</p>
                                 <button type="button" onclick="window.app.exitPublicChecklistMode()" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-slate-800 transition">Voltar à Tela Inicial</button>
                             </div>`;
                         lucide.createIcons();
@@ -7694,7 +7711,7 @@ WhatsApp: (81) 98845-6625`;
                     publicChecklistState.shareId = loadedData.id;
                     publicChecklistState.titulo = loadedData.titulo || 'Checklist de Alunos';
                     publicChecklistState.turmaNome = loadedData.turmaNome || 'Turma Geral';
-                    publicChecklistState.operators = loadedData.operators || ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5'];
+                    publicChecklistState.operators = normalizePublicOperators(loadedData.operators);
                     publicChecklistState.alunos = loadedData.alunos || [];
                     publicChecklistState.cloudConnected = cloudDocLoaded;
                     publicChecklistState.search = '';
@@ -7710,8 +7727,8 @@ WhatsApp: (81) 98845-6625`;
                                 const d = snap.data();
                                 publicChecklistState.titulo = d.titulo || publicChecklistState.titulo;
                                 publicChecklistState.turmaNome = d.turmaNome || publicChecklistState.turmaNome;
-                                if (Array.isArray(d.operators) && d.operators.length === 5) {
-                                    publicChecklistState.operators = d.operators;
+                                if (Array.isArray(d.operators)) {
+                                    publicChecklistState.operators = normalizePublicOperators(d.operators);
                                 }
                                 if (Array.isArray(d.alunos)) {
                                     publicChecklistState.alunos = d.alunos;
@@ -7725,13 +7742,13 @@ WhatsApp: (81) 98845-6625`;
                         });
                     }
 
-                    // Definir qual das 5 pessoas independentes está usando
+                    // Definir qual das 6 pessoas independentes está usando
                     let resolvedOpKey = null;
                     let resolvedOpName = null;
 
                     if (pessoaParam) {
                         const num = parseInt(pessoaParam, 10);
-                        if (num >= 1 && num <= 5) {
+                        if (num >= 1 && num <= 6) {
                             resolvedOpKey = `op_${num}`;
                             resolvedOpName = publicChecklistState.operators[num - 1] || `Pessoa ${num}`;
                         } else {
@@ -8049,9 +8066,10 @@ WhatsApp: (81) 98845-6625`;
                     const chk = dbState.checklistsPublicos.find(c => c.id === shareId);
                     if (!chk) return;
                     const url = buildPublicChecklistShareUrl(chk, slotNum);
-                    const label = slotNum ? (chk.operators?.[slotNum - 1] || `Pessoa ${slotNum}`) : 'Acesso Geral';
+                    const ops = normalizePublicOperators(chk.operators);
+                    const label = slotNum ? (ops[slotNum - 1] || `Pessoa ${slotNum}`) : 'Acesso Geral';
                     navigator.clipboard.writeText(url).then(() => {
-                        alert(`✅ Link copiado (${label})!\n\nBasta enviar no WhatsApp — abre direto no checklist sem precisar de login.`);
+                        alert(`✅ Link curto copiado (${label})!\n\n${url}\n\nBasta colar no WhatsApp — abre direto no checklist sem precisar de login.`);
                     }).catch(() => {
                         prompt(`Copie o link de ${label}:`, url);
                     });
@@ -8066,7 +8084,8 @@ WhatsApp: (81) 98845-6625`;
                     const chk = dbState.checklistsPublicos.find(c => c.id === shareId);
                     if (!chk) return;
                     const url = buildPublicChecklistShareUrl(chk, slotNum);
-                    const label = slotNum ? (chk.operators?.[slotNum - 1] || `Pessoa ${slotNum}`) : 'Equipe';
+                    const ops = normalizePublicOperators(chk.operators);
+                    const label = slotNum ? (ops[slotNum - 1] || `Pessoa ${slotNum}`) : 'Equipe';
                     const text =
 `📋 *CHECKLIST DE ALUNOS (SEM LOGIN)* 🎓
 ━━━━━━━━━━━━━━━━━━━━━━
@@ -8367,33 +8386,8 @@ ${url}`;
                 const base = window.location.href.split('?')[0].split('#')[0];
                 const params = new URLSearchParams();
                 params.set('checklist', chk.id);
-                if (slotNum) params.set('pessoa', String(slotNum));
-
-                const alunosArr = Array.isArray(chk.alunos) ? chk.alunos : [];
-                const buildPayload = (includePai) => ({
-                    id: chk.id,
-                    t: chk.titulo || 'Checklist de Alunos',
-                    tm: chk.turmaNome || 'Turma Geral',
-                    ops: Array.isArray(chk.operators) && chk.operators.length === 5 ? chk.operators : ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5'],
-                    a: alunosArr.map(al => [
-                        al.id,
-                        al.nome || '',
-                        includePai ? (al.pai || '').slice(0, 28) : '',
-                        (al.turmaNome && al.turmaNome !== chk.turmaNome) ? al.turmaNome : '',
-                        al.temContrato === false ? 0 : 1
-                    ])
-                });
-
-                let encoded = encodePublicPayload(buildPayload(true));
-                if (encoded.length > 5200) {
-                    encoded = encodePublicPayload(buildPayload(false));
-                }
-
-                const queryStr = params.toString();
-                if (encoded && encoded.length <= 5500) {
-                    return `${base}?${queryStr}#d=${encoded}`;
-                }
-                return `${base}?${queryStr}`;
+                if (slotNum) params.set('p', String(slotNum));
+                return `${base}?${params.toString()}`;
             }
 
             function subscribeAdminPublicOperators(shareId) {
@@ -8445,7 +8439,7 @@ ${url}`;
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0">
                             <button type="button" onclick="window.app.selectAdminPublicChecklist('${chk.id}')" class="px-3 py-1.5 text-xs font-bold rounded-lg border transition ${isSelected ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
-                                Ver Links (5)
+                                Ver Links (6)
                             </button>
                             <button type="button" onclick="window.app.syncAdminPublicChecklistStudents('${chk.id}')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 flex items-center gap-1 transition" title="Atualizar lista de alunos mantendo as marcações">
                                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sincronizar Alunos
@@ -8457,16 +8451,14 @@ ${url}`;
                     </div>`;
                 }).join('');
 
-                // Render painel ativo com Link Geral + 5 Links Individuais
+                // Render painel ativo com Link Geral + 6 Links Individuais Curtos
                 const activeChk = checklists.find(c => c.id === adminSelectedPublicChecklistId) || checklists[0];
                 if (!activeChk) {
                     activePanel.classList.add('hidden');
                     return;
                 }
 
-                const operators = Array.isArray(activeChk.operators) && activeChk.operators.length === 5
-                    ? activeChk.operators
-                    : ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5'];
+                const operators = normalizePublicOperators(activeChk.operators);
                 const totalAlunos = Array.isArray(activeChk.alunos) ? activeChk.alunos.length : 0;
 
                 const operatorCardsHtml = operators.map((opName, idx) => {
@@ -8476,6 +8468,7 @@ ${url}`;
                     const marcados = opCloud ? Object.values(opCloud.checks || {}).filter(v => v && v.checked).length : 0;
                     const pct = totalAlunos > 0 ? Math.round((marcados / totalAlunos) * 100) : 0;
                     const safeOpName = escapeHtmlSimple(opName).replace(/'/g, "\\'");
+                    const shortLink = buildPublicChecklistShareUrl(activeChk, slotNum);
 
                     return `
                     <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-teal-300 transition">
@@ -8490,8 +8483,8 @@ ${url}`;
                             <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
                                 <div class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
                             </div>
-                            <p class="text-[10px] text-slate-500 mt-1.5">
-                                ${opCloud && opCloud.updatedAt ? `Último check: ${new Date(opCloud.updatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : 'Check 100% independente das outras pessoas'}
+                            <p class="text-[10px] text-slate-500 mt-1.5 truncate font-mono" title="${escapeHtmlSimple(shortLink)}">
+                                ${escapeHtmlSimple(shortLink)}
                             </p>
                         </div>
 
@@ -8513,7 +8506,7 @@ ${url}`;
                 }).join('');
 
                 // Operadores extras (se alguém usou nome personalizado na nuvem)
-                const extraOps = Object.values(adminPublicOperatorsMap).filter(op => !/^op_[1-5]$/.test(op.id));
+                const extraOps = Object.values(adminPublicOperatorsMap).filter(op => !/^op_[1-6]$/.test(op.id));
                 const extraOpsHtml = extraOps.length > 0 ? `
                     <div class="pt-4 border-t border-slate-200">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Acessos Personalizados Extras (${extraOps.length})</h4>
@@ -8555,7 +8548,7 @@ ${url}`;
 
                         <div>
                             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3 flex items-center gap-1.5">
-                                <i data-lucide="users" class="w-4 h-4 text-teal-600"></i> 5 Acessos Simultâneos Independentes (Envie 1 link para cada pessoa):
+                                <i data-lucide="users" class="w-4 h-4 text-teal-600"></i> 6 Acessos Simultâneos Independentes (Envie 1 link curto para cada pessoa):
                             </h4>
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                                 ${operatorCardsHtml}
@@ -8578,7 +8571,7 @@ ${url}`;
                     const titulo = document.getElementById('pub-admin-titulo').value.trim();
                     const turmaId = document.getElementById('pub-admin-turma').value || 'ALL';
                     const filtroContrato = document.getElementById('pub-admin-filtro').value || 'ALL';
-                    const operators = [1, 2, 3, 4, 5].map(n => {
+                    const operators = [1, 2, 3, 4, 5, 6].map(n => {
                         const v = document.getElementById(`pub-admin-op-${n}`)?.value.trim();
                         return v || `Pessoa ${n}`;
                     });
@@ -8600,7 +8593,7 @@ ${url}`;
                     }
 
                     const turmaNome = turmaId === 'ALL' ? 'Todas as Turmas' : getNomeTurma(turmaId);
-                    const shareId = `chk_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 6)}`;
+                    const shareId = `c_${Date.now().toString(36)}`;
                     const nowIso = new Date().toISOString();
 
                     const payload = {
@@ -8617,10 +8610,12 @@ ${url}`;
 
                     try {
                         await setDoc(doc(db, `users/${userId}/checklists_publicos/${shareId}`), payload);
+                        let publicCloudSaved = false;
                         try {
                             await setDoc(doc(db, 'public_checklists', shareId), payload);
+                            publicCloudSaved = true;
                         } catch (pubErr) {
-                            console.warn('Publicação na coleção pública sem permissão (link embutido continuará funcionando 100%):', pubErr);
+                            console.warn('Publicação na coleção pública bloqueada pelas regras do Firebase:', pubErr);
                         }
 
                         // Salva também no cache local do aparelho
@@ -8634,7 +8629,11 @@ ${url}`;
                         adminSelectedPublicChecklistId = shareId;
                         subscribeAdminPublicOperators(shareId);
                         document.getElementById('pub-admin-titulo').value = '';
-                        alert(`✅ Checklist "${titulo}" publicado com ${alunosFiltrados.length} alunos!\n\nAgora você já pode copiar ou enviar os 5 links independentes abaixo.`);
+                        if (publicCloudSaved) {
+                            alert(`✅ Checklist "${titulo}" publicado com ${alunosFiltrados.length} alunos!\n\nOs 6 links curtos independentes já estão prontos para enviar no WhatsApp.`);
+                        } else {
+                            alert(`⚠️ Checklist salvo, mas o Firebase bloqueou a coleção pública (public_checklists).\n\nExpanda a caixa "Regra do Firebase" abaixo, copie a regra e cole no Firebase Console → Firestore → Regras para que os 6 links curtos abram nos celulares sem login.`);
+                        }
                     } catch (err) {
                         console.error('Erro ao publicar checklist sem login:', err);
                         alert('Erro ao publicar checklist. Verifique sua conexão.');
@@ -8647,7 +8646,7 @@ ${url}`;
                 try {
                     const params = new URLSearchParams(window.location.search);
                     const checklistId = params.get('checklist');
-                    const pessoaParam = params.get('pessoa');
+                    const pessoaParam = params.get('p') || params.get('pessoa');
                     const modo = params.get('modo');
                     let encodedData = null;
                     if (window.location.hash && window.location.hash.includes('d=')) {

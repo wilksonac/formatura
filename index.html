@@ -195,15 +195,27 @@
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-800">
 
     <!-- LOGIN / REGISTER OVERLAY -->
-    <div id="login-overlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-sm border border-slate-200/80">
-            <div class="flex flex-col items-center justify-center mb-6 text-center">
+    <div id="login-overlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white p-7 sm:p-8 rounded-2xl shadow-xl w-full max-w-md border border-slate-200/80 my-auto">
+            <div class="flex flex-col items-center justify-center mb-5 text-center">
                 <div class="bg-slate-900 text-white p-3 rounded-2xl shadow-xs mb-3">
                     <i data-lucide="camera" class="h-7 w-7"></i>
                 </div>
                 <h1 class="text-xl font-black text-slate-900 tracking-tight">Formatura Pro</h1>
                 <p class="text-xs text-slate-500 font-medium mt-0.5">Wilkson Fotografias</p>
             </div>
+
+            <!-- Abas da Tela Inicial: Admin vs Checklist Sem Login -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-5 border border-slate-200/70">
+                <button type="button" id="login-tab-admin" onclick="window.app.switchLoginTab('admin')" class="py-2 px-3 rounded-lg bg-white text-slate-900 shadow-xs text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-700"></i> Acesso Admin
+                </button>
+                <button type="button" id="login-tab-checklist" onclick="window.app.switchLoginTab('checklist')" class="py-2 px-3 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="list-checks" class="w-3.5 h-3.5 text-teal-600"></i> Checklist (Sem Login)
+                </button>
+            </div>
+
+            <!-- Painel 1: Login Admin -->
             <form id="login-form">
                 <div class="mb-4">
                     <label for="email" class="block text-xs font-bold text-slate-600 mb-1 uppercase tracking-wider">Email</label>
@@ -219,6 +231,204 @@
                     <button type="button" id="register-button" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 px-4 rounded-xl font-semibold text-xs transition">Criar Nova Conta</button>
                 </div>
             </form>
+
+            <!-- Painel 2: Acesso Rápido ao Checklist Sem Login -->
+            <div id="login-public-checklist-panel" class="hidden space-y-4">
+                <div class="p-3 bg-teal-50/80 border border-teal-200 rounded-xl text-xs text-teal-900">
+                    <p class="font-bold flex items-center gap-1.5">
+                        <i data-lucide="users" class="w-4 h-4 text-teal-600"></i> Checklist Independente (Equipe)
+                    </p>
+                    <p class="text-[11px] text-teal-800 mt-1">
+                        Acesse sem senha! Cada pessoa marca os alunos de forma <strong>100% independente</strong> sem alterar a lista dos colegas.
+                    </p>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Checklists Disponíveis</span>
+                        <button type="button" onclick="window.app.loadAvailablePublicChecklists()" class="text-[11px] text-teal-700 hover:text-teal-900 font-bold flex items-center gap-1">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> Atualizar
+                        </button>
+                    </div>
+                    <div id="login-public-checklists-list" class="space-y-2 max-h-52 overflow-y-auto pr-0.5">
+                        <p class="text-xs text-slate-400 text-center py-4 italic">Carregando checklists...</p>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200">
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Ou cole o Link / Código do Checklist:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="login-public-checklist-code" placeholder="Cole o link ou código recebido..." class="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                        <button type="button" onclick="window.app.openPublicChecklistFromInput()" class="bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-xs whitespace-nowrap">
+                            Abrir
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA DEDICADA: CHECKLIST DE ALUNOS SEM LOGIN (ACESSO INDEPENDENTE PARA 5 PESSOAS) -->
+    <div id="public-checklist-view" class="hidden min-h-screen w-full bg-slate-50 flex flex-col">
+        <!-- Sticky Top Header -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
+            <div class="max-w-3xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="bg-teal-600 text-white p-2 rounded-xl shadow-xs flex-shrink-0">
+                        <i data-lucide="list-checks" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="pub-chk-title" class="text-sm sm:text-base font-black text-slate-900 truncate leading-tight">Checklist de Alunos</h1>
+                        <p id="pub-chk-subtitle" class="text-[11px] text-slate-500 truncate">Acesso sem login • Marcação independente</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+                    <span id="pub-chk-sync-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                        <i data-lucide="smartphone" class="w-3 h-3"></i> Local
+                    </span>
+                    <button type="button" onclick="window.app.openPublicOperatorPicker()" id="pub-chk-operator-pill" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold flex items-center gap-1.5 transition shadow-2xs">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5 text-teal-600"></i>
+                        <span id="pub-chk-operator-label" class="max-w-[95px] sm:max-w-[140px] truncate">Escolher Pessoa</span>
+                    </button>
+                    <button type="button" onclick="window.app.exitPublicChecklistMode()" title="Ir para o Login / Painel Admin" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Corpo Principal -->
+        <main class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-12 space-y-4">
+            <!-- Card de Progresso Independente -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 flex items-center gap-1">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Seu Progresso Individual
+                        </span>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Suas marcações são independentes e não interferem nas outras 4 pessoas.</p>
+                    </div>
+                    <div class="text-right">
+                        <span id="pub-chk-percent" class="text-2xl font-black text-teal-700 leading-none">0%</span>
+                    </div>
+                </div>
+
+                <!-- Barra de Progresso -->
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200/70 mb-3">
+                    <div id="pub-chk-progress-bar" class="bg-gradient-to-r from-teal-500 to-emerald-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <!-- Contadores -->
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-slate-50 rounded-xl p-2 border border-slate-200/70">
+                        <span class="text-[10px] font-bold uppercase text-slate-500 block">Total</span>
+                        <strong id="pub-chk-stat-total" class="text-base sm:text-lg font-black text-slate-900">0</strong>
+                    </div>
+                    <div class="bg-emerald-50 rounded-xl p-2 border border-emerald-200/80">
+                        <span class="text-[10px] font-bold uppercase text-emerald-700 block">Marcados</span>
+                        <strong id="pub-chk-stat-done" class="text-base sm:text-lg font-black text-emerald-700">0</strong>
+                    </div>
+                    <div class="bg-amber-50 rounded-xl p-2 border border-amber-200/80">
+                        <span class="text-[10px] font-bold uppercase text-amber-700 block">Faltam</span>
+                        <strong id="pub-chk-stat-pending" class="text-base sm:text-lg font-black text-amber-700">0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Busca, Filtros e Ações -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 space-y-3">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                    <input type="text" id="pub-chk-search" oninput="window.app.setPublicChecklistSearch(this.value)" placeholder="Buscar aluno por nome ou responsável..." class="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                    <button type="button" id="pub-chk-search-clear" onclick="window.app.setPublicChecklistSearch('')" class="hidden absolute right-2.5 top-2.5 p-1 text-slate-400 hover:text-slate-700">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+                        <button type="button" id="pub-filter-all" onclick="window.app.setPublicChecklistFilter('ALL')" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition">Todos</button>
+                        <button type="button" id="pub-filter-pending" onclick="window.app.setPublicChecklistFilter('PENDING')" class="px-3 py-1.5 rounded-lg text-amber-700 hover:text-amber-900 transition">Faltam</button>
+                        <button type="button" id="pub-filter-done" onclick="window.app.setPublicChecklistFilter('DONE')" class="px-3 py-1.5 rounded-lg text-emerald-700 hover:text-emerald-900 transition">Marcados</button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer select-none">
+                            <input type="checkbox" id="pub-chk-sort-pending" onchange="window.app.togglePublicChecklistSort(this.checked)" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-4 h-4">
+                            <span>Pendentes no topo</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                    <button type="button" onclick="window.app.refreshPublicChecklistCloud()" class="text-slate-600 hover:text-teal-700 font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Atualizar lista
+                    </button>
+                    <button type="button" onclick="window.app.resetMyPublicChecklist()" class="text-rose-600 hover:text-rose-800 font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Zerar minhas marcações
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lista de Alunos -->
+            <div id="pub-chk-list" class="space-y-2">
+                <!-- Preenchido dinamicamente -->
+            </div>
+        </main>
+
+        <!-- Modal de Seleção da Pessoa (5 Acessos Independentes) -->
+        <div id="pub-chk-picker-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 flex items-center gap-1">
+                            <i data-lucide="users" class="w-3.5 h-3.5"></i> Acesso Simultâneo Independente
+                        </span>
+                        <h2 class="text-lg font-black text-slate-900 mt-0.5">Quem está fazendo o checklist?</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Selecione seu acesso para manter suas marcações separadas dos outros colegas.</p>
+                    </div>
+                    <button type="button" id="pub-picker-close-btn" onclick="window.app.closePublicOperatorPicker()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div id="pub-chk-picker-slots" class="space-y-2 mb-4">
+                    <!-- 5 Slots renderizados dinamicamente -->
+                </div>
+
+                <div class="pt-3 border-t border-slate-200">
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Ou entrar com nome personalizado (acesso exclusivo):</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="pub-custom-operator-name" placeholder="Ex: Maria (Apoio)" class="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                        <button type="button" onclick="window.app.selectCustomPublicOperator()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                            Entrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ADMIN: DETALHES DAS MARCAÇÕES DE UM OPERADOR DO CHECKLIST SEM LOGIN -->
+    <div id="pub-operator-detail-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <div>
+                    <h2 id="pub-op-detail-title" class="text-base sm:text-lg font-black text-slate-900">Marcações da Pessoa</h2>
+                    <p id="pub-op-detail-subtitle" class="text-xs text-slate-500">Progresso individual</p>
+                </div>
+                <button type="button" onclick="window.app.closePublicOperatorDetailModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="pub-op-detail-body" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4"></div>
+            <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-between items-center">
+                <button type="button" id="pub-op-detail-reset-btn" class="text-xs font-bold text-rose-600 hover:text-rose-800 flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Zerar marcações desta pessoa
+                </button>
+                <button type="button" onclick="window.app.closePublicOperatorDetailModal()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition">Fechar</button>
+            </div>
         </div>
     </div>
     
@@ -957,6 +1167,9 @@
                     </a>
                     <a href="#" onclick="window.app.showSection('fotos')" class="flex items-center py-2.5 px-3 rounded-xl transition duration-150 hover:bg-slate-100/80 nav-link text-slate-600 font-medium hover:text-slate-900">
                         <i data-lucide="image" class="w-4 h-4 mr-3 text-purple-500"></i> Fotos & Checklist
+                    </a>
+                    <a href="#" onclick="window.app.showSection('checklist-publico')" class="flex items-center py-2.5 px-3 rounded-xl transition duration-150 hover:bg-slate-100/80 nav-link text-slate-600 font-medium hover:text-slate-900">
+                        <i data-lucide="list-checks" class="w-4 h-4 mr-3 text-teal-600"></i> Checklist Sem Login
                     </a>
                     <a href="#" onclick="window.app.showSection('fotografos')" class="flex items-center py-2.5 px-3 rounded-xl transition duration-150 hover:bg-slate-100/80 nav-link text-slate-600 font-medium hover:text-slate-900">
                         <i data-lucide="user-square" class="w-4 h-4 mr-3 text-pink-500"></i> Fotógrafos & Freelas
@@ -1723,6 +1936,132 @@
                     </div>
                 </div>
 
+                <!-- SECTION: CHECKLIST SEM LOGIN (5 PESSOAS INDEPENDENTES) -->
+                <div id="section-checklist-publico" class="content-section hidden space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 flex items-center gap-2.5">
+                                <span class="p-2 bg-teal-100 text-teal-700 rounded-xl"><i data-lucide="list-checks" class="w-6 h-6"></i></span>
+                                Checklist de Alunos (Sem Login)
+                            </h1>
+                            <p class="text-sm text-gray-500 mt-1">Gere uma aba pública para <strong>5 pessoas acessarem simultaneamente sem login</strong>, com marcações 100% independentes.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 1: Configurar & Publicar Checklist Sem Login -->
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <i data-lucide="settings-2" class="w-5 h-5 text-teal-600"></i> Configurar & Publicar Novo Checklist (Sem Login)
+                        </h2>
+                        <form id="form-public-checklist" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Título do Checklist</label>
+                                    <input type="text" id="pub-admin-titulo" placeholder="Ex: Formatura ABC 2026 - Dia das Fotos" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Turma de Alunos</label>
+                                    <select id="pub-admin-turma" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 bg-white">
+                                        <option value="ALL">🌐 Todas as Turmas</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Quais Alunos Incluir?</label>
+                                    <select id="pub-admin-filtro" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 bg-white">
+                                        <option value="ALL">Todos os Alunos da Turma</option>
+                                        <option value="COM_CONTRATO">Apenas Alunos com Contrato</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- 5 Pessoas / Acessos Independentes -->
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                                <label class="block text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+                                    <i data-lucide="users" class="w-4 h-4 text-teal-600"></i> Identificação das 5 Pessoas (Cada acesso marca de forma independente):
+                                </label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 1</span>
+                                        <input type="text" id="pub-admin-op-1" value="Pessoa 1" placeholder="Ex: Fotógrafo 1" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 2</span>
+                                        <input type="text" id="pub-admin-op-2" value="Pessoa 2" placeholder="Ex: Fotógrafo 2" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 3</span>
+                                        <input type="text" id="pub-admin-op-3" value="Pessoa 3" placeholder="Ex: Assistente 1" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 4</span>
+                                        <input type="text" id="pub-admin-op-4" value="Pessoa 4" placeholder="Ex: Assistente 2" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 5</span>
+                                        <input type="text" id="pub-admin-op-5" value="Pessoa 5" placeholder="Ex: Coordenação" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap justify-between items-center gap-3 pt-1">
+                                <span class="text-xs text-slate-500 flex items-center gap-1.5">
+                                    <i data-lucide="info" class="w-4 h-4 text-teal-600"></i> Cada link abre direto no checklist sem pedir senha.
+                                </span>
+                                <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition shadow flex items-center gap-2">
+                                    <i data-lucide="rocket" class="w-4 h-4"></i> Publicar Checklist Sem Login
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Card 2: Painel de Links e Acompanhamento das 5 Pessoas -->
+                    <div id="pub-admin-active-panel" class="hidden space-y-5">
+                        <!-- Renderizado dinamicamente via renderPublicChecklistAdmin() -->
+                    </div>
+
+                    <!-- Card 3: Histórico de Checklists Publicados -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                            <div>
+                                <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                                    <i data-lucide="folder-open" class="w-4 h-4 text-teal-600"></i> Checklists Publicados (Sem Login)
+                                </h2>
+                                <p class="text-xs text-slate-500">Selecione um checklist para ver os 5 links independentes ou atualizar a lista de alunos</p>
+                            </div>
+                        </div>
+                        <div id="pub-admin-list" class="divide-y divide-slate-100">
+                            <p class="p-6 text-center text-sm text-slate-400 italic">Nenhum checklist sem login publicado ainda. Preencha o formulário acima e clique em "Publicar Checklist Sem Login".</p>
+                        </div>
+                    </div>
+
+                    <!-- Dica Opcional: Regra do Firebase para Acompanhamento Ao Vivo -->
+                    <details class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+                        <summary class="p-4 cursor-pointer text-xs font-bold text-slate-700 flex items-center justify-between hover:bg-slate-50 transition select-none">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="cloud" class="w-4 h-4 text-blue-600"></i>
+                                Configuração Opcional do Firebase (para acompanhar os 5 celulares ao vivo no seu painel)
+                            </span>
+                            <span class="text-[11px] text-teal-700 font-semibold">Expandir ▾</span>
+                        </summary>
+                        <div class="p-4 pt-0 border-t border-slate-100 space-y-3 text-xs text-slate-600">
+                            <p class="pt-3">
+                                <strong>Importante:</strong> Os links gerados acima <strong>já funcionam imediatamente sem login</strong> (a lista de alunos vai embutida de forma segura no link e os checks ficam salvos independentemente no aparelho de cada uma das 5 pessoas).
+                            </p>
+                            <p>
+                                Se você também quiser <strong>acompanhar o progresso das 5 pessoas em tempo real</strong> aqui no painel Admin e permitir que elas acessem pela aba "Checklist (Sem Login)" na tela inicial sem precisar do link completo, adicione a regra abaixo em <em>Firebase Console → Firestore Database → Regras</em>:
+                            </p>
+                            <div class="relative">
+                                <pre id="firebase-public-rule-snippet" class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl font-mono text-[11px] overflow-x-auto">match /public_checklists/{document=**} {
+  allow read, write: if true;
+}</pre>
+                                <button type="button" onclick="window.app.copyFirebasePublicRule()" class="absolute top-2 right-2 bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg transition">
+                                    Copiar Regra
+                                </button>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+
                 <!-- SECTION: FOTÓGRAFOS -->
                 <div id="section-fotografos" class="content-section hidden">
                     <div class="flex justify-between items-center mb-6">
@@ -2070,6 +2409,7 @@
                 entregas: [],
                 pacotes: [],
                 contratosGerados: [],
+                checklistsPublicos: [],
                 configContrato: null
             };
 
@@ -2098,6 +2438,64 @@
             let currentSchoolReportTurmaId = 'ALL';
             let currentDiplomaAlunoId = null;
             let currentDiplomaTurmaId = 'ALL';
+
+            // Estado do Checklist Público (Sem Login — 5 Pessoas Independentes)
+            let isPublicChecklistMode = false;
+            let adminSelectedPublicChecklistId = null;
+            let unsubscribePublicDoc = null;
+            let unsubscribePublicOp = null;
+            let unsubscribeAdminPublicOps = null;
+            let adminPublicOperatorsMap = {}; // { op_1: { operatorName, checks, totalMarcados, updatedAt }, ... }
+            let publicChecklistState = {
+                shareId: null,
+                titulo: 'Checklist de Alunos',
+                turmaNome: '',
+                alunos: [],
+                operators: ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5'],
+                operatorKey: null,
+                operatorName: null,
+                checks: {}, // { [alunoId]: { checked: true, at: '14:30' } }
+                search: '',
+                filter: 'ALL', // 'ALL' | 'PENDING' | 'DONE'
+                sortPendingFirst: false,
+                cloudConnected: false
+            };
+
+            function encodePublicPayload(obj) {
+                try {
+                    const json = JSON.stringify(obj);
+                    const bytes = new TextEncoder().encode(json);
+                    let binary = '';
+                    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+                    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                } catch (e) {
+                    console.warn('Erro ao codificar payload público:', e);
+                    return '';
+                }
+            }
+
+            function decodePublicPayload(str) {
+                try {
+                    const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+                    const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+                    const binary = atob(b64 + pad);
+                    const bytes = new Uint8Array(binary.length);
+                    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                    return JSON.parse(new TextDecoder().decode(bytes));
+                } catch (e) {
+                    console.warn('Erro ao decodificar payload público:', e);
+                    return null;
+                }
+            }
+
+            function escapeHtmlSimple(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
 
             // Estado de Assinaturas Digitais do Contrato
             let contractSignatures = {
@@ -2304,18 +2702,22 @@
 
                 if (user) {
                     userId = user.uid;
-                    loginOverlay.classList.add('hidden');
-                    appContainer.classList.remove('hidden');
-                    appContainer.classList.add('flex');
+                    if (!isPublicChecklistMode) {
+                        loginOverlay.classList.add('hidden');
+                        appContainer.classList.remove('hidden');
+                        appContainer.classList.add('flex');
+                    }
                     document.getElementById('auth-status').innerText = user.email;
                     
                     await ensureDefaultDataExists();
                     setupRealtimeListeners();
                 } else {
                     userId = null;
-                    loginOverlay.classList.remove('hidden');
-                    appContainer.classList.add('hidden');
-                    appContainer.classList.remove('flex');
+                    if (!isPublicChecklistMode) {
+                        loginOverlay.classList.remove('hidden');
+                        appContainer.classList.add('hidden');
+                        appContainer.classList.remove('flex');
+                    }
                     document.getElementById('auth-status').innerText = "Desconectado";
                     unsubscribeListeners.forEach(unsub => unsub());
                     unsubscribeListeners = [];
@@ -2409,11 +2811,11 @@
                 unsubscribeListeners.forEach(unsub => unsub());
                 unsubscribeListeners = [];
 
-                const collections = ['turmas', 'eventos', 'alunos', 'fotografos', 'financeiro', 'custos', 'entregas', 'pacotes_formatura', 'contratos_gerados'];
+                const collections = ['turmas', 'eventos', 'alunos', 'fotografos', 'financeiro', 'custos', 'entregas', 'pacotes_formatura', 'contratos_gerados', 'checklists_publicos'];
                 collections.forEach(col => {
                     const collectionPath = `users/${userId}/${col}`;
                     const unsub = onSnapshot(collection(db, collectionPath), (querySnapshot) => {
-                        const targetKey = col === 'pacotes_formatura' ? 'pacotes' : (col === 'contratos_gerados' ? 'contratosGerados' : col);
+                        const targetKey = col === 'pacotes_formatura' ? 'pacotes' : (col === 'contratos_gerados' ? 'contratosGerados' : (col === 'checklists_publicos' ? 'checklistsPublicos' : col));
                         dbState[targetKey] = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                         
                         if (col === 'turmas') {
@@ -2448,6 +2850,16 @@
                         }
                         if (col === 'contratos_gerados') {
                             dbState.contratosGerados.sort((a, b) => new Date(b.dataGeracao || 0) - new Date(a.dataGeracao || 0));
+                        }
+                        if (col === 'checklists_publicos') {
+                            dbState.checklistsPublicos.sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+                            if (!adminSelectedPublicChecklistId && dbState.checklistsPublicos.length > 0) {
+                                adminSelectedPublicChecklistId = dbState.checklistsPublicos[0].id;
+                                subscribeAdminPublicOperators(adminSelectedPublicChecklistId);
+                            } else if (adminSelectedPublicChecklistId && !dbState.checklistsPublicos.find(c => c.id === adminSelectedPublicChecklistId)) {
+                                adminSelectedPublicChecklistId = dbState.checklistsPublicos.length > 0 ? dbState.checklistsPublicos[0].id : null;
+                                subscribeAdminPublicOperators(adminSelectedPublicChecklistId);
+                            }
                         }
                         renderAll();
                     });
@@ -2503,11 +2915,14 @@
                 dbState = { 
                     turmas: [], eventos: [], alunos: [], fotografos: [], 
                     financeiro: [], custos: [], cenarios: [], checklist: {}, entregas: [],
-                    pacotes: [], contratosGerados: [], configContrato: null
+                    pacotes: [], contratosGerados: [], checklistsPublicos: [], configContrato: null
                 };
                 activeTurmaId = 'ALL';
                 hasAutoSelectedTurma = false;
                 selectedEventIdForFotos = null;
+                adminSelectedPublicChecklistId = null;
+                adminPublicOperatorsMap = {};
+                if (unsubscribeAdminPublicOps) { unsubscribeAdminPublicOps(); unsubscribeAdminPublicOps = null; }
                 document.getElementById('fotos-management-area').classList.add('hidden');
             }
 
@@ -2705,6 +3120,7 @@
                 renderEntregas();
                 renderPacotesList();
                 renderContratosGeradosList();
+                renderPublicChecklistAdmin();
                 populateDropdowns();
                 lucide.createIcons();
             }
@@ -3596,6 +4012,16 @@
                 if (eventoTurmaSelect) {
                     eventoTurmaSelect.innerHTML = turmasOpts;
                     if (activeTurmaId !== 'ALL') eventoTurmaSelect.value = activeTurmaId;
+                }
+                const pubAdminTurmaSelect = document.getElementById('pub-admin-turma');
+                if (pubAdminTurmaSelect) {
+                    const prevVal = pubAdminTurmaSelect.value;
+                    pubAdminTurmaSelect.innerHTML = '<option value="ALL">🌐 Todas as Turmas</option>' + turmasOpts;
+                    if (prevVal && (prevVal === 'ALL' || dbState.turmas.some(t => t.id === prevVal))) {
+                        pubAdminTurmaSelect.value = prevVal;
+                    } else if (activeTurmaId !== 'ALL') {
+                        pubAdminTurmaSelect.value = activeTurmaId;
+                    }
                 }
 
                 // Alunos Select no Financeiro
@@ -7049,6 +7475,695 @@ WhatsApp: (81) 98845-6625`;
                         printWindow.print();
                     }, 500);
                 },
+                // --- CHECKLIST PÚBLICO SEM LOGIN (5 PESSOAS INDEPENDENTES) ---
+                switchLoginTab: (tab) => {
+                    const form = document.getElementById('login-form');
+                    const pubPanel = document.getElementById('login-public-checklist-panel');
+                    const tabAdmin = document.getElementById('login-tab-admin');
+                    const tabChk = document.getElementById('login-tab-checklist');
+                    if (tab === 'checklist') {
+                        if (form) form.classList.add('hidden');
+                        if (pubPanel) pubPanel.classList.remove('hidden');
+                        if (tabAdmin) tabAdmin.className = 'py-2 px-3 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition';
+                        if (tabChk) tabChk.className = 'py-2 px-3 rounded-lg bg-white text-teal-800 shadow-xs text-xs font-bold flex items-center justify-center gap-1.5 transition';
+                        window.app.loadAvailablePublicChecklists();
+                    } else {
+                        if (form) form.classList.remove('hidden');
+                        if (pubPanel) pubPanel.classList.add('hidden');
+                        if (tabAdmin) tabAdmin.className = 'py-2 px-3 rounded-lg bg-white text-slate-900 shadow-xs text-xs font-bold flex items-center justify-center gap-1.5 transition';
+                        if (tabChk) tabChk.className = 'py-2 px-3 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition';
+                    }
+                    lucide.createIcons();
+                },
+                loadAvailablePublicChecklists: async () => {
+                    const listEl = document.getElementById('login-public-checklists-list');
+                    if (!listEl) return;
+                    listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4 italic">Buscando checklists disponíveis...</p>';
+
+                    const mergedMap = new Map();
+
+                    // 1. Carregar do cache local do navegador
+                    try {
+                        const rawCache = localStorage.getItem('formatura_pub_cache_list_v1');
+                        if (rawCache) {
+                            const parsed = JSON.parse(rawCache);
+                            Object.values(parsed || {}).forEach(item => {
+                                if (item && item.id) mergedMap.set(item.id, item);
+                            });
+                        }
+                    } catch (e) {}
+
+                    // 2. Tentar buscar checklists públicos ativos no Firestore (sem login)
+                    try {
+                        const snap = await getDocs(collection(db, 'public_checklists'));
+                        snap.docs.forEach(d => {
+                            const data = d.data();
+                            if (data && Array.isArray(data.alunos)) {
+                                mergedMap.set(d.id, { id: d.id, ...data });
+                            }
+                        });
+                    } catch (err) {
+                        // Sem permissão pública no Firestore: segue normalmente com cache local ou link direto
+                    }
+
+                    const items = Array.from(mergedMap.values()).sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+
+                    if (items.length === 0) {
+                        listEl.innerHTML = `
+                            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl text-center space-y-1.5">
+                                <p class="text-xs font-semibold text-slate-700">Nenhum checklist salvo neste aparelho ainda.</p>
+                                <p class="text-[11px] text-slate-500">Peça ao organizador o <strong>link do checklist</strong> ou cole o link no campo abaixo.</p>
+                            </div>`;
+                        return;
+                    }
+
+                    // Atualiza cache local
+                    try {
+                        const cacheObj = {};
+                        items.forEach(it => { cacheObj[it.id] = it; });
+                        localStorage.setItem('formatura_pub_cache_list_v1', JSON.stringify(cacheObj));
+                    } catch (e) {}
+
+                    listEl.innerHTML = items.map(chk => {
+                        const qtd = Array.isArray(chk.alunos) ? chk.alunos.length : 0;
+                        return `
+                        <button type="button" onclick="window.app.enterPublicChecklistMode({ shareId: '${escapeHtmlSimple(chk.id)}' })" class="w-full text-left p-3 bg-white hover:bg-teal-50/70 border border-slate-200 hover:border-teal-300 rounded-xl transition flex items-center justify-between gap-2 shadow-2xs group">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-900 group-hover:text-teal-900 truncate">${escapeHtmlSimple(chk.titulo || 'Checklist de Alunos')}</p>
+                                <p class="text-[11px] text-slate-500 truncate">${escapeHtmlSimple(chk.turmaNome || 'Turma Geral')} • ${qtd} aluno(s)</p>
+                            </div>
+                            <span class="px-2.5 py-1 bg-teal-100 text-teal-800 rounded-lg text-[11px] font-bold flex-shrink-0 group-hover:bg-teal-600 group-hover:text-white transition">Abrir →</span>
+                        </button>`;
+                    }).join('');
+                    lucide.createIcons();
+                },
+                openPublicChecklistFromInput: () => {
+                    const input = document.getElementById('login-public-checklist-code');
+                    if (!input) return;
+                    const raw = input.value.trim();
+                    if (!raw) {
+                        alert('Cole o link ou código do checklist para abrir.');
+                        return;
+                    }
+
+                    let shareId = null;
+                    let pessoaParam = null;
+                    let encodedData = null;
+
+                    try {
+                        if (raw.includes('http://') || raw.includes('https://') || raw.includes('?checklist=') || raw.includes('#d=')) {
+                            const fakeBase = raw.startsWith('http') ? raw : ('https://local/' + raw.replace(/^\/+/, ''));
+                            const urlObj = new URL(fakeBase);
+                            shareId = urlObj.searchParams.get('checklist');
+                            pessoaParam = urlObj.searchParams.get('pessoa');
+                            if (urlObj.hash && urlObj.hash.includes('d=')) {
+                                encodedData = urlObj.hash.split('d=')[1].split('&')[0];
+                            }
+                        } else {
+                            shareId = raw;
+                        }
+                    } catch (e) {
+                        shareId = raw;
+                    }
+
+                    if (!shareId && !encodedData) {
+                        alert('Link ou código inválido. Verifique e tente novamente.');
+                        return;
+                    }
+
+                    window.app.enterPublicChecklistMode({ shareId, encodedData, pessoaParam });
+                },
+                enterPublicChecklistMode: async ({ shareId = null, encodedData = null, pessoaParam = null } = {}) => {
+                    isPublicChecklistMode = true;
+
+                    // Parar listeners públicos anteriores
+                    if (unsubscribePublicDoc) { unsubscribePublicDoc(); unsubscribePublicDoc = null; }
+                    if (unsubscribePublicOp) { unsubscribePublicOp(); unsubscribePublicOp = null; }
+
+                    // Mostrar tela pública e ocultar login / app admin
+                    const loginOverlay = document.getElementById('login-overlay');
+                    const appContainer = document.getElementById('app-container');
+                    const pubView = document.getElementById('public-checklist-view');
+                    if (loginOverlay) loginOverlay.classList.add('hidden');
+                    if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); }
+                    if (pubView) pubView.classList.remove('hidden');
+
+                    let loadedData = null;
+
+                    // 1. Tenta decodificar dados embutidos no link (#d=...)
+                    if (encodedData) {
+                        const decoded = decodePublicPayload(encodedData);
+                        if (decoded && Array.isArray(decoded.a)) {
+                            loadedData = {
+                                id: decoded.id || shareId || 'chk_local',
+                                titulo: decoded.t || 'Checklist de Alunos',
+                                turmaNome: decoded.tm || 'Turma Geral',
+                                operators: Array.isArray(decoded.ops) && decoded.ops.length === 5 ? decoded.ops : ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5'],
+                                alunos: decoded.a.map((row, idx) => ({
+                                    id: row[0] || `al_${idx}`,
+                                    nome: row[1] || 'Aluno',
+                                    pai: row[2] || '',
+                                    turmaNome: row[3] || decoded.tm || 'Turma Geral',
+                                    temContrato: row[4] !== 0
+                                }))
+                            };
+                            shareId = loadedData.id;
+                        }
+                    }
+
+                    // 2. Tenta carregar do cache local caso ainda não tenha loadedData
+                    if (!loadedData && shareId) {
+                        try {
+                            const rawCache = localStorage.getItem('formatura_pub_cache_list_v1');
+                            if (rawCache) {
+                                const cacheObj = JSON.parse(rawCache);
+                                if (cacheObj && cacheObj[shareId]) {
+                                    loadedData = cacheObj[shareId];
+                                }
+                            }
+                        } catch (e) {}
+                    }
+
+                    // 3. Tenta carregar em tempo real do Firestore (public_checklists/{shareId})
+                    let cloudDocLoaded = false;
+                    if (shareId) {
+                        try {
+                            const snap = await getDoc(doc(db, 'public_checklists', shareId));
+                            if (snap.exists()) {
+                                const d = snap.data();
+                                loadedData = {
+                                    id: snap.id,
+                                    titulo: d.titulo || 'Checklist de Alunos',
+                                    turmaNome: d.turmaNome || 'Turma Geral',
+                                    operators: Array.isArray(d.operators) && d.operators.length === 5 ? d.operators : ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5'],
+                                    alunos: Array.isArray(d.alunos) ? d.alunos : []
+                                };
+                                cloudDocLoaded = true;
+                            }
+                        } catch (err) {
+                            console.info('Modo offline/local ativo para checklist público:', err?.code || err);
+                        }
+                    }
+
+                    if (!loadedData) {
+                        publicChecklistState.shareId = shareId;
+                        publicChecklistState.alunos = [];
+                        document.getElementById('pub-chk-title').innerText = 'Checklist não encontrado';
+                        document.getElementById('pub-chk-subtitle').innerText = 'Verifique se o link está completo ou peça um novo link ao organizador.';
+                        document.getElementById('pub-chk-list').innerHTML = `
+                            <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-3">
+                                <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                    <i data-lucide="alert-circle" class="w-6 h-6"></i>
+                                </div>
+                                <h3 class="text-base font-bold text-slate-900">Não foi possível carregar este checklist</h3>
+                                <p class="text-xs text-slate-500 max-w-sm mx-auto">Peça ao organizador para enviar novamente o link completo do checklist ou liberar o acesso público no painel.</p>
+                                <button type="button" onclick="window.app.exitPublicChecklistMode()" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-slate-800 transition">Voltar à Tela Inicial</button>
+                            </div>`;
+                        lucide.createIcons();
+                        return;
+                    }
+
+                    // Salvar no cache local para acesso instantâneo futuro no aparelho
+                    try {
+                        const rawCache = localStorage.getItem('formatura_pub_cache_list_v1');
+                        const cacheObj = rawCache ? JSON.parse(rawCache) : {};
+                        cacheObj[loadedData.id] = loadedData;
+                        localStorage.setItem('formatura_pub_cache_list_v1', JSON.stringify(cacheObj));
+                    } catch (e) {}
+
+                    publicChecklistState.shareId = loadedData.id;
+                    publicChecklistState.titulo = loadedData.titulo || 'Checklist de Alunos';
+                    publicChecklistState.turmaNome = loadedData.turmaNome || 'Turma Geral';
+                    publicChecklistState.operators = loadedData.operators || ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5'];
+                    publicChecklistState.alunos = loadedData.alunos || [];
+                    publicChecklistState.cloudConnected = cloudDocLoaded;
+                    publicChecklistState.search = '';
+                    publicChecklistState.filter = 'ALL';
+
+                    const searchInp = document.getElementById('pub-chk-search');
+                    if (searchInp) searchInp.value = '';
+
+                    // Listener em tempo real na lista de alunos se a nuvem estiver disponível
+                    if (cloudDocLoaded && shareId) {
+                        unsubscribePublicDoc = onSnapshot(doc(db, 'public_checklists', shareId), (snap) => {
+                            if (snap.exists()) {
+                                const d = snap.data();
+                                publicChecklistState.titulo = d.titulo || publicChecklistState.titulo;
+                                publicChecklistState.turmaNome = d.turmaNome || publicChecklistState.turmaNome;
+                                if (Array.isArray(d.operators) && d.operators.length === 5) {
+                                    publicChecklistState.operators = d.operators;
+                                }
+                                if (Array.isArray(d.alunos)) {
+                                    publicChecklistState.alunos = d.alunos;
+                                }
+                                publicChecklistState.cloudConnected = true;
+                                renderPublicChecklistUI();
+                            }
+                        }, () => {
+                            publicChecklistState.cloudConnected = false;
+                            updatePublicSyncBadge();
+                        });
+                    }
+
+                    // Definir qual das 5 pessoas independentes está usando
+                    let resolvedOpKey = null;
+                    let resolvedOpName = null;
+
+                    if (pessoaParam) {
+                        const num = parseInt(pessoaParam, 10);
+                        if (num >= 1 && num <= 5) {
+                            resolvedOpKey = `op_${num}`;
+                            resolvedOpName = publicChecklistState.operators[num - 1] || `Pessoa ${num}`;
+                        } else {
+                            resolvedOpKey = `custom_${String(pessoaParam).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24) || '1'}`;
+                            resolvedOpName = decodeURIComponent(pessoaParam);
+                        }
+                    } else {
+                        // Verifica se este aparelho já escolheu uma pessoa anteriormente para este checklist
+                        try {
+                            const savedOp = localStorage.getItem(`formatura_pub_last_op__${loadedData.id}`);
+                            if (savedOp) {
+                                const parsedOp = JSON.parse(savedOp);
+                                if (parsedOp && parsedOp.key) {
+                                    resolvedOpKey = parsedOp.key;
+                                    resolvedOpName = parsedOp.name || 'Minha Lista';
+                                }
+                            }
+                        } catch (e) {}
+                    }
+
+                    if (resolvedOpKey) {
+                        window.app.selectPublicOperator(resolvedOpKey, resolvedOpName, false);
+                    } else {
+                        publicChecklistState.operatorKey = null;
+                        publicChecklistState.operatorName = null;
+                        publicChecklistState.checks = {};
+                        renderPublicChecklistUI();
+                        window.app.openPublicOperatorPicker(true);
+                    }
+                },
+                exitPublicChecklistMode: () => {
+                    isPublicChecklistMode = false;
+                    if (unsubscribePublicDoc) { unsubscribePublicDoc(); unsubscribePublicDoc = null; }
+                    if (unsubscribePublicOp) { unsubscribePublicOp(); unsubscribePublicOp = null; }
+
+                    const pubView = document.getElementById('public-checklist-view');
+                    if (pubView) pubView.classList.add('hidden');
+
+                    // Limpa parâmetros da URL sem recarregar a página
+                    try {
+                        const cleanUrl = window.location.pathname;
+                        window.history.replaceState({}, document.title, cleanUrl);
+                    } catch (e) {}
+
+                    const loginOverlay = document.getElementById('login-overlay');
+                    const appContainer = document.getElementById('app-container');
+                    if (userId) {
+                        if (loginOverlay) loginOverlay.classList.add('hidden');
+                        if (appContainer) { appContainer.classList.remove('hidden'); appContainer.classList.add('flex'); }
+                    } else {
+                        if (loginOverlay) loginOverlay.classList.remove('hidden');
+                        if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); }
+                        window.app.switchLoginTab('admin');
+                    }
+                    lucide.createIcons();
+                },
+                openPublicOperatorPicker: (mandatory = false) => {
+                    const modal = document.getElementById('pub-chk-picker-overlay');
+                    const slotsEl = document.getElementById('pub-chk-picker-slots');
+                    const closeBtn = document.getElementById('pub-picker-close-btn');
+                    if (!modal || !slotsEl) return;
+
+                    if (closeBtn) {
+                        closeBtn.classList.toggle('hidden', mandatory && !publicChecklistState.operatorKey);
+                    }
+
+                    const shareId = publicChecklistState.shareId;
+                    const totalAlunos = publicChecklistState.alunos.length;
+
+                    slotsEl.innerHTML = publicChecklistState.operators.map((opName, idx) => {
+                        const opKey = `op_${idx + 1}`;
+                        const isSelected = publicChecklistState.operatorKey === opKey;
+                        let localCount = 0;
+                        try {
+                            const raw = localStorage.getItem(`formatura_pub_chk_v1__${shareId}__${opKey}`);
+                            if (raw) {
+                                const parsed = JSON.parse(raw);
+                                localCount = Object.values(parsed.checks || {}).filter(v => v && v.checked).length;
+                            }
+                        } catch (e) {}
+
+                        return `
+                        <button type="button" onclick="window.app.selectPublicOperator('${opKey}', '${escapeHtmlSimple(opName).replace(/'/g, "\\'")}', true)" class="w-full p-3 rounded-xl border text-left transition flex items-center justify-between gap-3 ${isSelected ? 'bg-teal-50 border-teal-500 ring-2 ring-teal-500/20' : 'bg-white hover:bg-slate-50 border-slate-200 hover:border-teal-300'}">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black flex-shrink-0 ${isSelected ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'}">${idx + 1}</span>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-slate-900 truncate">${escapeHtmlSimple(opName)}</p>
+                                    <p class="text-[11px] text-slate-500">Acesso independente ${idx + 1}${localCount > 0 ? ` • ${localCount}/${totalAlunos} neste aparelho` : ''}</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold ${isSelected ? 'text-teal-700' : 'text-slate-400'}">${isSelected ? 'Ativo ✓' : 'Selecionar →'}</span>
+                        </button>`;
+                    }).join('');
+
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    lucide.createIcons();
+                },
+                closePublicOperatorPicker: () => {
+                    const modal = document.getElementById('pub-chk-picker-overlay');
+                    if (modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                },
+                selectCustomPublicOperator: () => {
+                    const inp = document.getElementById('pub-custom-operator-name');
+                    const name = inp ? inp.value.trim() : '';
+                    if (!name) {
+                        alert('Digite seu nome para iniciar seu checklist independente.');
+                        return;
+                    }
+                    let deviceId = localStorage.getItem('formatura_pub_device_id');
+                    if (!deviceId) {
+                        deviceId = 'd' + Math.random().toString(36).substring(2, 8);
+                        localStorage.setItem('formatura_pub_device_id', deviceId);
+                    }
+                    const slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '').slice(0, 12) || 'user';
+                    const opKey = `custom_${slug}_${deviceId}`;
+                    if (inp) inp.value = '';
+                    window.app.selectPublicOperator(opKey, name, true);
+                },
+                selectPublicOperator: (opKey, opName, closeModal = true) => {
+                    const shareId = publicChecklistState.shareId;
+                    if (!shareId || !opKey) return;
+
+                    if (unsubscribePublicOp) { unsubscribePublicOp(); unsubscribePublicOp = null; }
+
+                    publicChecklistState.operatorKey = opKey;
+                    publicChecklistState.operatorName = opName || opKey;
+
+                    // Salvar último operador selecionado neste aparelho
+                    try {
+                        localStorage.setItem(`formatura_pub_last_op__${shareId}`, JSON.stringify({ key: opKey, name: publicChecklistState.operatorName }));
+                    } catch (e) {}
+
+                    // 1. Carregar checks independentes deste operador do localStorage
+                    let localPayload = { updatedAt: 0, checks: {} };
+                    try {
+                        const raw = localStorage.getItem(`formatura_pub_chk_v1__${shareId}__${opKey}`);
+                        if (raw) {
+                            const parsed = JSON.parse(raw);
+                            localPayload = {
+                                updatedAt: parsed.updatedAt || 0,
+                                checks: parsed.checks || {}
+                            };
+                        }
+                    } catch (e) {}
+
+                    publicChecklistState.checks = { ...localPayload.checks };
+                    renderPublicChecklistUI();
+
+                    if (closeModal) {
+                        window.app.closePublicOperatorPicker();
+                    }
+
+                    // 2. Sincronizar em tempo real APENAS o documento independente deste operador no Firestore
+                    try {
+                        const opDocRef = doc(db, 'public_checklists', shareId, 'operadores', opKey);
+                        unsubscribePublicOp = onSnapshot(opDocRef, (snap) => {
+                            publicChecklistState.cloudConnected = true;
+                            updatePublicSyncBadge();
+                            if (snap.exists()) {
+                                const data = snap.data();
+                                const cloudTime = data.updatedAtMs || 0;
+                                const curLocalRaw = localStorage.getItem(`formatura_pub_chk_v1__${shareId}__${opKey}`);
+                                const curLocalTime = curLocalRaw ? (JSON.parse(curLocalRaw).updatedAt || 0) : 0;
+
+                                if (cloudTime > curLocalTime && data.checks) {
+                                    publicChecklistState.checks = { ...data.checks };
+                                    try {
+                                        localStorage.setItem(`formatura_pub_chk_v1__${shareId}__${opKey}`, JSON.stringify({
+                                            updatedAt: cloudTime,
+                                            checks: publicChecklistState.checks
+                                        }));
+                                    } catch (e) {}
+                                    renderPublicChecklistUI();
+                                }
+                            } else if (Object.keys(publicChecklistState.checks).length > 0) {
+                                // Se já havia marcações locais, sobe para o documento deste operador
+                                persistPublicOperatorChecks();
+                            }
+                        }, () => {
+                            publicChecklistState.cloudConnected = false;
+                            updatePublicSyncBadge();
+                        });
+                    } catch (e) {
+                        publicChecklistState.cloudConnected = false;
+                        updatePublicSyncBadge();
+                    }
+                },
+                togglePublicStudentCheck: (alunoId) => {
+                    if (!publicChecklistState.shareId) return;
+                    if (!publicChecklistState.operatorKey) {
+                        window.app.openPublicOperatorPicker(true);
+                        return;
+                    }
+
+                    const current = publicChecklistState.checks[alunoId];
+                    if (current && current.checked) {
+                        delete publicChecklistState.checks[alunoId];
+                    } else {
+                        const now = new Date();
+                        const hora = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                        publicChecklistState.checks[alunoId] = { checked: true, at: hora };
+                    }
+
+                    persistPublicOperatorChecks();
+                    renderPublicChecklistUI();
+                },
+                setPublicChecklistSearch: (val) => {
+                    publicChecklistState.search = (val || '').trim();
+                    const inp = document.getElementById('pub-chk-search');
+                    if (inp && inp.value !== val) inp.value = val;
+                    renderPublicChecklistUI();
+                },
+                setPublicChecklistFilter: (filter) => {
+                    publicChecklistState.filter = filter;
+                    renderPublicChecklistUI();
+                },
+                togglePublicChecklistSort: (checked) => {
+                    publicChecklistState.sortPendingFirst = Boolean(checked);
+                    renderPublicChecklistUI();
+                },
+                refreshPublicChecklistCloud: async () => {
+                    if (!publicChecklistState.shareId) return;
+                    try {
+                        const snap = await getDoc(doc(db, 'public_checklists', publicChecklistState.shareId));
+                        if (snap.exists()) {
+                            const d = snap.data();
+                            if (Array.isArray(d.alunos)) {
+                                publicChecklistState.alunos = d.alunos;
+                                publicChecklistState.titulo = d.titulo || publicChecklistState.titulo;
+                                publicChecklistState.turmaNome = d.turmaNome || publicChecklistState.turmaNome;
+                                publicChecklistState.cloudConnected = true;
+                                renderPublicChecklistUI();
+                                alert('✅ Lista de alunos atualizada!');
+                                return;
+                            }
+                        }
+                        alert('Lista já está na versão mais recente salva neste aparelho.');
+                    } catch (e) {
+                        alert('Modo local ativo neste aparelho. Para receber novos alunos, peça o link atualizado ao organizador.');
+                    }
+                },
+                resetMyPublicChecklist: () => {
+                    if (!publicChecklistState.operatorKey) return;
+                    const opLabel = publicChecklistState.operatorName || 'seu acesso';
+                    if (confirm(`Deseja zerar APENAS as suas marcações (${opLabel})?\n\nAs marcações das outras pessoas NÃO serão afetadas.`)) {
+                        publicChecklistState.checks = {};
+                        persistPublicOperatorChecks();
+                        renderPublicChecklistUI();
+                    }
+                },
+                // --- ADMIN: GESTÃO DOS CHECKLISTS SEM LOGIN ---
+                selectAdminPublicChecklist: (shareId) => {
+                    adminSelectedPublicChecklistId = shareId;
+                    subscribeAdminPublicOperators(shareId);
+                    renderPublicChecklistAdmin();
+                },
+                syncAdminPublicChecklistStudents: async (shareId) => {
+                    if (!userId || !shareId) return;
+                    const chk = dbState.checklistsPublicos.find(c => c.id === shareId);
+                    if (!chk) return;
+
+                    const alunosFiltrados = dbState.alunos
+                        .filter(a => chk.turmaId === 'ALL' || getTurmaDoItem(a) === chk.turmaId)
+                        .filter(a => chk.filtroContrato !== 'COM_CONTRATO' || hasContract(a))
+                        .map(a => ({
+                            id: a.id,
+                            nome: a.nome || '',
+                            pai: a.pai || '',
+                            turmaNome: getNomeTurma(a.turmaId),
+                            temContrato: hasContract(a)
+                        }));
+
+                    const updatedPayload = {
+                        ...chk,
+                        alunos: alunosFiltrados,
+                        updatedAt: new Date().toISOString()
+                    };
+                    delete updatedPayload.id;
+
+                    try {
+                        await setDoc(doc(db, `users/${userId}/checklists_publicos/${shareId}`), updatedPayload, { merge: true });
+                        try {
+                            await setDoc(doc(db, 'public_checklists', shareId), updatedPayload, { merge: true });
+                        } catch (pubErr) {
+                            console.warn('Aviso ao atualizar coleção pública:', pubErr);
+                        }
+                        alert(`✅ Lista sincronizada com ${alunosFiltrados.length} aluno(s)! As marcações existentes foram preservadas.`);
+                    } catch (err) {
+                        console.error('Erro ao sincronizar alunos do checklist público:', err);
+                        alert('Erro ao sincronizar lista de alunos.');
+                    }
+                },
+                deleteAdminPublicChecklist: async (shareId) => {
+                    if (!userId || !shareId) return;
+                    const chk = dbState.checklistsPublicos.find(c => c.id === shareId);
+                    if (!confirm(`Excluir o checklist público "${chk?.titulo || ''}"?`)) return;
+                    try {
+                        await deleteDoc(doc(db, `users/${userId}/checklists_publicos/${shareId}`));
+                        try {
+                            await deleteDoc(doc(db, 'public_checklists', shareId));
+                        } catch (e) {}
+                        if (adminSelectedPublicChecklistId === shareId) {
+                            adminSelectedPublicChecklistId = null;
+                        }
+                    } catch (err) {
+                        console.error('Erro ao excluir checklist público:', err);
+                        alert('Erro ao excluir checklist.');
+                    }
+                },
+                copyPublicChecklistLink: (shareId, slotNum = null) => {
+                    const chk = dbState.checklistsPublicos.find(c => c.id === shareId);
+                    if (!chk) return;
+                    const url = buildPublicChecklistShareUrl(chk, slotNum);
+                    const label = slotNum ? (chk.operators?.[slotNum - 1] || `Pessoa ${slotNum}`) : 'Acesso Geral';
+                    navigator.clipboard.writeText(url).then(() => {
+                        alert(`✅ Link copiado (${label})!\n\nBasta enviar no WhatsApp — abre direto no checklist sem precisar de login.`);
+                    }).catch(() => {
+                        prompt(`Copie o link de ${label}:`, url);
+                    });
+                },
+                openPublicChecklistNewTab: (shareId, slotNum = null) => {
+                    const chk = dbState.checklistsPublicos.find(c => c.id === shareId);
+                    if (!chk) return;
+                    const url = buildPublicChecklistShareUrl(chk, slotNum);
+                    window.open(url, '_blank');
+                },
+                sharePublicChecklistWhatsApp: (shareId, slotNum = null) => {
+                    const chk = dbState.checklistsPublicos.find(c => c.id === shareId);
+                    if (!chk) return;
+                    const url = buildPublicChecklistShareUrl(chk, slotNum);
+                    const label = slotNum ? (chk.operators?.[slotNum - 1] || `Pessoa ${slotNum}`) : 'Equipe';
+                    const text =
+`📋 *CHECKLIST DE ALUNOS (SEM LOGIN)* 🎓
+━━━━━━━━━━━━━━━━━━━━━━
+📌 *${chk.titulo || 'Checklist de Formatura'}*
+🎓 *Turma:* ${chk.turmaNome || 'Geral'} (${(chk.alunos || []).length} alunos)
+👤 *Seu Acesso Independente:* ${label}
+
+✅ Suas marcações são 100% independentes das outras pessoas da equipe!
+
+🔗 *Toque no link abaixo para abrir o checklist:*
+${url}`;
+                    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+                },
+                openPublicOperatorDetailModal: (shareId, opKey, opName) => {
+                    const chk = dbState.checklistsPublicos.find(c => c.id === shareId);
+                    if (!chk) return;
+                    const opData = adminPublicOperatorsMap[opKey] || { checks: {} };
+                    const checks = opData.checks || {};
+                    const alunos = Array.isArray(chk.alunos) ? chk.alunos : [];
+
+                    const marcados = alunos.filter(a => checks[a.id] && checks[a.id].checked);
+                    const pendentes = alunos.filter(a => !(checks[a.id] && checks[a.id].checked));
+
+                    document.getElementById('pub-op-detail-title').innerText = `${opName} — ${chk.titulo}`;
+                    document.getElementById('pub-op-detail-subtitle').innerText = `${marcados.length} de ${alunos.length} alunos marcados (${alunos.length > 0 ? Math.round((marcados.length / alunos.length) * 100) : 0}%)`;
+
+                    const resetBtn = document.getElementById('pub-op-detail-reset-btn');
+                    if (resetBtn) {
+                        resetBtn.onclick = () => window.app.resetAdminPublicOperator(shareId, opKey, opName);
+                    }
+
+                    const body = document.getElementById('pub-op-detail-body');
+                    body.innerHTML = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
+                                <h3 class="text-xs font-bold text-emerald-800 uppercase mb-2 flex items-center gap-1.5">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> Marcados (${marcados.length})
+                                </h3>
+                                ${marcados.length === 0
+                                    ? '<p class="text-xs text-emerald-700/70 italic">Nenhum aluno marcado ainda.</p>'
+                                    : `<ul class="space-y-1.5 max-h-64 overflow-y-auto">${marcados.map(a => `
+                                        <li class="text-xs bg-white px-2.5 py-1.5 rounded-lg border border-emerald-200/80 flex justify-between items-center gap-2">
+                                            <span class="font-semibold text-slate-800 truncate">${escapeHtmlSimple(a.nome)}</span>
+                                            <span class="text-[10px] font-bold text-emerald-700 flex-shrink-0">${escapeHtmlSimple(checks[a.id]?.at || '✓')}</span>
+                                        </li>`).join('')}</ul>`}
+                            </div>
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
+                                <h3 class="text-xs font-bold text-amber-800 uppercase mb-2 flex items-center gap-1.5">
+                                    <i data-lucide="clock" class="w-4 h-4"></i> Pendentes (${pendentes.length})
+                                </h3>
+                                ${pendentes.length === 0
+                                    ? '<p class="text-xs text-amber-700/70 italic">Todos os alunos foram marcados! 🎉</p>'
+                                    : `<ul class="space-y-1.5 max-h-64 overflow-y-auto">${pendentes.map(a => `
+                                        <li class="text-xs bg-white px-2.5 py-1.5 rounded-lg border border-amber-200/80 text-slate-700 font-medium truncate">
+                                            ${escapeHtmlSimple(a.nome)}
+                                        </li>`).join('')}</ul>`}
+                            </div>
+                        </div>`;
+
+                    const modal = document.getElementById('pub-operator-detail-modal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    lucide.createIcons();
+                },
+                closePublicOperatorDetailModal: () => {
+                    const modal = document.getElementById('pub-operator-detail-modal');
+                    if (modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                },
+                resetAdminPublicOperator: async (shareId, opKey, opName) => {
+                    if (!confirm(`Zerar todas as marcações de "${opName}" na nuvem?`)) return;
+                    try {
+                        await setDoc(doc(db, 'public_checklists', shareId, 'operadores', opKey), {
+                            operatorKey: opKey,
+                            operatorName: opName,
+                            checks: {},
+                            totalMarcados: 0,
+                            updatedAt: new Date().toISOString(),
+                            updatedAtMs: Date.now()
+                        });
+                        window.app.closePublicOperatorDetailModal();
+                    } catch (err) {
+                        console.error('Erro ao zerar operador:', err);
+                        alert('Não foi possível zerar na nuvem (verifique as regras do Firestore).');
+                    }
+                },
+                copyFirebasePublicRule: () => {
+                    const pre = document.getElementById('firebase-public-rule-snippet');
+                    if (!pre) return;
+                    navigator.clipboard.writeText(pre.textContent).then(() => {
+                        alert('✅ Regra do Firebase copiada!');
+                    }).catch(() => {
+                        prompt('Copie a regra abaixo:', pre.textContent);
+                    });
+                },
                 // Backup Completo do Banco de Dados
                 exportCompleteBackup: () => {
                     const backupData = {
@@ -7066,6 +8181,492 @@ WhatsApp: (81) 98845-6625`;
                     downloadAnchor.remove();
                 }
             };
+
+            // --- FUNÇÕES AUXILIARES DO CHECKLIST PÚBLICO SEM LOGIN ---
+            function persistPublicOperatorChecks() {
+                const { shareId, operatorKey, operatorName, checks } = publicChecklistState;
+                if (!shareId || !operatorKey) return;
+                const nowMs = Date.now();
+                const totalMarcados = Object.values(checks || {}).filter(v => v && v.checked).length;
+
+                // 1. Salva instantaneamente no aparelho (100% independente por operador)
+                try {
+                    localStorage.setItem(`formatura_pub_chk_v1__${shareId}__${operatorKey}`, JSON.stringify({
+                        updatedAt: nowMs,
+                        operatorName: operatorName || operatorKey,
+                        checks: checks || {}
+                    }));
+                } catch (e) {}
+
+                // 2. Sincroniza em segundo plano no documento exclusivo deste operador no Firestore
+                setDoc(doc(db, 'public_checklists', shareId, 'operadores', operatorKey), {
+                    operatorKey,
+                    operatorName: operatorName || operatorKey,
+                    checks: checks || {},
+                    totalMarcados,
+                    updatedAt: new Date(nowMs).toISOString(),
+                    updatedAtMs: nowMs
+                }).then(() => {
+                    publicChecklistState.cloudConnected = true;
+                    updatePublicSyncBadge();
+                }).catch(() => {
+                    publicChecklistState.cloudConnected = false;
+                    updatePublicSyncBadge();
+                });
+            }
+
+            function updatePublicSyncBadge() {
+                const badge = document.getElementById('pub-chk-sync-badge');
+                if (!badge) return;
+                if (publicChecklistState.cloudConnected) {
+                    badge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    badge.innerHTML = '<i data-lucide="cloud-check" class="w-3 h-3"></i> Nuvem';
+                } else {
+                    badge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
+                    badge.innerHTML = '<i data-lucide="smartphone" class="w-3 h-3"></i> Local';
+                }
+                lucide.createIcons();
+            }
+
+            function renderPublicChecklistUI() {
+                const titleEl = document.getElementById('pub-chk-title');
+                const subtitleEl = document.getElementById('pub-chk-subtitle');
+                const opLabelEl = document.getElementById('pub-chk-operator-label');
+                const listEl = document.getElementById('pub-chk-list');
+                if (!listEl) return;
+
+                if (titleEl) titleEl.innerText = publicChecklistState.titulo || 'Checklist de Alunos';
+                if (subtitleEl) subtitleEl.innerText = `${publicChecklistState.turmaNome || 'Turma Geral'} • Marcação independente`;
+                if (opLabelEl) opLabelEl.innerText = publicChecklistState.operatorName || 'Escolher Pessoa';
+
+                updatePublicSyncBadge();
+
+                const allAlunos = Array.isArray(publicChecklistState.alunos) ? publicChecklistState.alunos : [];
+                const checks = publicChecklistState.checks || {};
+
+                const total = allAlunos.length;
+                const doneCount = allAlunos.filter(a => checks[a.id] && checks[a.id].checked).length;
+                const pendingCount = Math.max(0, total - doneCount);
+                const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+                const elTotal = document.getElementById('pub-chk-stat-total');
+                const elDone = document.getElementById('pub-chk-stat-done');
+                const elPending = document.getElementById('pub-chk-stat-pending');
+                const elPercent = document.getElementById('pub-chk-percent');
+                const elBar = document.getElementById('pub-chk-progress-bar');
+
+                if (elTotal) elTotal.innerText = total;
+                if (elDone) elDone.innerText = doneCount;
+                if (elPending) elPending.innerText = pendingCount;
+                if (elPercent) elPercent.innerText = `${percent}%`;
+                if (elBar) elBar.style.width = `${percent}%`;
+
+                // Atualiza pills de filtro
+                const btnAll = document.getElementById('pub-filter-all');
+                const btnPending = document.getElementById('pub-filter-pending');
+                const btnDone = document.getElementById('pub-filter-done');
+                if (btnAll) {
+                    btnAll.innerText = `Todos (${total})`;
+                    btnAll.className = publicChecklistState.filter === 'ALL'
+                        ? 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition'
+                        : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+                }
+                if (btnPending) {
+                    btnPending.innerText = `Faltam (${pendingCount})`;
+                    btnPending.className = publicChecklistState.filter === 'PENDING'
+                        ? 'px-3 py-1.5 rounded-lg bg-white text-amber-800 shadow-2xs transition'
+                        : 'px-3 py-1.5 rounded-lg text-amber-700 hover:text-amber-900 transition';
+                }
+                if (btnDone) {
+                    btnDone.innerText = `Marcados (${doneCount})`;
+                    btnDone.className = publicChecklistState.filter === 'DONE'
+                        ? 'px-3 py-1.5 rounded-lg bg-white text-emerald-800 shadow-2xs transition'
+                        : 'px-3 py-1.5 rounded-lg text-emerald-700 hover:text-emerald-900 transition';
+                }
+
+                // Botão limpar busca
+                const btnClearSearch = document.getElementById('pub-chk-search-clear');
+                if (btnClearSearch) btnClearSearch.classList.toggle('hidden', !publicChecklistState.search);
+
+                // Filtrar lista
+                let filtered = [...allAlunos];
+                if (publicChecklistState.filter === 'PENDING') {
+                    filtered = filtered.filter(a => !(checks[a.id] && checks[a.id].checked));
+                } else if (publicChecklistState.filter === 'DONE') {
+                    filtered = filtered.filter(a => checks[a.id] && checks[a.id].checked);
+                }
+
+                if (publicChecklistState.search) {
+                    const q = publicChecklistState.search.toLowerCase();
+                    filtered = filtered.filter(a =>
+                        (a.nome || '').toLowerCase().includes(q) ||
+                        (a.pai || '').toLowerCase().includes(q) ||
+                        (a.turmaNome || '').toLowerCase().includes(q)
+                    );
+                }
+
+                // Ordenar
+                filtered.sort((a, b) => {
+                    if (publicChecklistState.sortPendingFirst) {
+                        const aDone = Boolean(checks[a.id] && checks[a.id].checked);
+                        const bDone = Boolean(checks[b.id] && checks[b.id].checked);
+                        if (aDone !== bDone) return aDone ? 1 : -1;
+                    }
+                    return (a.nome || '').localeCompare(b.nome || '');
+                });
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
+                            ${allAlunos.length === 0
+                                ? 'Nenhum aluno listado neste checklist.'
+                                : (publicChecklistState.filter === 'PENDING' && pendingCount === 0
+                                    ? '🎉 Parabéns! Você marcou todos os alunos da sua lista!'
+                                    : 'Nenhum aluno encontrado para este filtro ou busca.')}
+                        </div>`;
+                    lucide.createIcons();
+                    return;
+                }
+
+                listEl.innerHTML = filtered.map((aluno) => {
+                    const checkInfo = checks[aluno.id];
+                    const isDone = Boolean(checkInfo && checkInfo.checked);
+                    const safeId = escapeHtmlSimple(aluno.id).replace(/'/g, "\\'");
+                    const semContratoBadge = aluno.temContrato === false
+                        ? '<span class="px-1.5 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded">Sem Contrato</span>'
+                        : '';
+
+                    return `
+                    <div onclick="window.app.togglePublicStudentCheck('${safeId}')" role="checkbox" aria-checked="${isDone}" class="p-3.5 sm:p-4 rounded-2xl border cursor-pointer select-none transition flex items-center justify-between gap-3 active:scale-[0.99] ${isDone ? 'bg-emerald-50/90 border-emerald-300 shadow-2xs' : 'bg-white border-slate-200 hover:border-teal-300 hover:bg-slate-50/50 shadow-2xs'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition ${isDone ? 'bg-emerald-600 text-white shadow-xs' : 'border-2 border-slate-300 bg-white text-transparent'}">
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <p class="text-sm sm:text-base font-bold truncate ${isDone ? 'text-emerald-950 line-through decoration-emerald-500/60' : 'text-slate-900'}">${escapeHtmlSimple(aluno.nome)}</p>
+                                    ${semContratoBadge}
+                                </div>
+                                <p class="text-xs truncate ${isDone ? 'text-emerald-700/80' : 'text-slate-500'}">
+                                    ${aluno.pai ? `Resp: ${escapeHtmlSimple(aluno.pai)}` : ''}${aluno.pai && aluno.turmaNome ? ' • ' : ''}${escapeHtmlSimple(aluno.turmaNome || '')}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 text-right">
+                            ${isDone
+                                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shadow-2xs">✓ ${escapeHtmlSimple(checkInfo.at || 'OK')}</span>`
+                                : `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-semibold">Marcar</span>`}
+                        </div>
+                    </div>`;
+                }).join('');
+
+                lucide.createIcons();
+            }
+
+            function buildPublicChecklistShareUrl(chk, slotNum = null) {
+                const base = window.location.href.split('?')[0].split('#')[0];
+                const params = new URLSearchParams();
+                params.set('checklist', chk.id);
+                if (slotNum) params.set('pessoa', String(slotNum));
+
+                const alunosArr = Array.isArray(chk.alunos) ? chk.alunos : [];
+                const buildPayload = (includePai) => ({
+                    id: chk.id,
+                    t: chk.titulo || 'Checklist de Alunos',
+                    tm: chk.turmaNome || 'Turma Geral',
+                    ops: Array.isArray(chk.operators) && chk.operators.length === 5 ? chk.operators : ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5'],
+                    a: alunosArr.map(al => [
+                        al.id,
+                        al.nome || '',
+                        includePai ? (al.pai || '').slice(0, 28) : '',
+                        (al.turmaNome && al.turmaNome !== chk.turmaNome) ? al.turmaNome : '',
+                        al.temContrato === false ? 0 : 1
+                    ])
+                });
+
+                let encoded = encodePublicPayload(buildPayload(true));
+                if (encoded.length > 5200) {
+                    encoded = encodePublicPayload(buildPayload(false));
+                }
+
+                const queryStr = params.toString();
+                if (encoded && encoded.length <= 5500) {
+                    return `${base}?${queryStr}#d=${encoded}`;
+                }
+                return `${base}?${queryStr}`;
+            }
+
+            function subscribeAdminPublicOperators(shareId) {
+                if (unsubscribeAdminPublicOps) { unsubscribeAdminPublicOps(); unsubscribeAdminPublicOps = null; }
+                adminPublicOperatorsMap = {};
+                if (!shareId) return;
+
+                try {
+                    unsubscribeAdminPublicOps = onSnapshot(collection(db, 'public_checklists', shareId, 'operadores'), (snap) => {
+                        const nextMap = {};
+                        snap.docs.forEach(d => {
+                            nextMap[d.id] = { id: d.id, ...d.data() };
+                        });
+                        adminPublicOperatorsMap = nextMap;
+                        renderPublicChecklistAdmin();
+                    }, (err) => {
+                        console.info('Acompanhamento em nuvem indisponível para operadores públicos:', err?.code || err);
+                    });
+                } catch (e) {}
+            }
+
+            function renderPublicChecklistAdmin() {
+                const activePanel = document.getElementById('pub-admin-active-panel');
+                const listEl = document.getElementById('pub-admin-list');
+                if (!activePanel || !listEl) return;
+
+                const checklists = dbState.checklistsPublicos || [];
+
+                if (checklists.length === 0) {
+                    activePanel.classList.add('hidden');
+                    activePanel.innerHTML = '';
+                    listEl.innerHTML = '<p class="p-6 text-center text-sm text-slate-400 italic">Nenhum checklist sem login publicado ainda. Preencha o formulário acima e clique em "Publicar Checklist Sem Login".</p>';
+                    return;
+                }
+
+                // Render lista de checklists publicados
+                listEl.innerHTML = checklists.map(chk => {
+                    const isSelected = chk.id === adminSelectedPublicChecklistId;
+                    const qtd = Array.isArray(chk.alunos) ? chk.alunos.length : 0;
+                    const dataAtualizacao = chk.updatedAt ? new Date(chk.updatedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                    return `
+                    <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${isSelected ? 'bg-teal-50/70' : 'hover:bg-slate-50'}">
+                        <div class="min-w-0 cursor-pointer flex-1" onclick="window.app.selectAdminPublicChecklist('${chk.id}')">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm text-slate-900 truncate">${escapeHtmlSimple(chk.titulo || 'Checklist')}</span>
+                                ${isSelected ? '<span class="px-2 py-0.5 bg-teal-600 text-white text-[10px] font-bold rounded-full">Selecionado</span>' : ''}
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">${escapeHtmlSimple(chk.turmaNome || 'Todas as Turmas')} • <strong>${qtd} alunos</strong> ${dataAtualizacao ? `• Atualizado em ${dataAtualizacao}` : ''}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0">
+                            <button type="button" onclick="window.app.selectAdminPublicChecklist('${chk.id}')" class="px-3 py-1.5 text-xs font-bold rounded-lg border transition ${isSelected ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                                Ver Links (5)
+                            </button>
+                            <button type="button" onclick="window.app.syncAdminPublicChecklistStudents('${chk.id}')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 flex items-center gap-1 transition" title="Atualizar lista de alunos mantendo as marcações">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sincronizar Alunos
+                            </button>
+                            <button type="button" onclick="window.app.deleteAdminPublicChecklist('${chk.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Excluir Checklist">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                // Render painel ativo com Link Geral + 5 Links Individuais
+                const activeChk = checklists.find(c => c.id === adminSelectedPublicChecklistId) || checklists[0];
+                if (!activeChk) {
+                    activePanel.classList.add('hidden');
+                    return;
+                }
+
+                const operators = Array.isArray(activeChk.operators) && activeChk.operators.length === 5
+                    ? activeChk.operators
+                    : ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5'];
+                const totalAlunos = Array.isArray(activeChk.alunos) ? activeChk.alunos.length : 0;
+
+                const operatorCardsHtml = operators.map((opName, idx) => {
+                    const slotNum = idx + 1;
+                    const opKey = `op_${slotNum}`;
+                    const opCloud = adminPublicOperatorsMap[opKey];
+                    const marcados = opCloud ? Object.values(opCloud.checks || {}).filter(v => v && v.checked).length : 0;
+                    const pct = totalAlunos > 0 ? Math.round((marcados / totalAlunos) * 100) : 0;
+                    const safeOpName = escapeHtmlSimple(opName).replace(/'/g, "\\'");
+
+                    return `
+                    <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-teal-300 transition">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-7 h-7 rounded-lg bg-teal-600 text-white text-xs font-black flex items-center justify-center flex-shrink-0">${slotNum}</span>
+                                    <span class="font-bold text-sm text-slate-900 truncate">${escapeHtmlSimple(opName)}</span>
+                                </div>
+                                <span class="text-[11px] font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded-md flex-shrink-0">${marcados}/${totalAlunos}</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                                <div class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-1.5">
+                                ${opCloud && opCloud.updatedAt ? `Último check: ${new Date(opCloud.updatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : 'Check 100% independente das outras pessoas'}
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-200/80">
+                            <button type="button" onclick="window.app.copyPublicChecklistLink('${activeChk.id}', ${slotNum})" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5 text-slate-600"></i> Copiar Link
+                            </button>
+                            <button type="button" onclick="window.app.sharePublicChecklistWhatsApp('${activeChk.id}', ${slotNum})" class="py-1.5 px-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+                            </button>
+                            <button type="button" onclick="window.app.openPublicChecklistNewTab('${activeChk.id}', ${slotNum})" class="py-1.5 px-2 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir Aba
+                            </button>
+                            <button type="button" onclick="window.app.openPublicOperatorDetailModal('${activeChk.id}', '${opKey}', '${safeOpName}')" class="py-1.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver Checks
+                            </button>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                // Operadores extras (se alguém usou nome personalizado na nuvem)
+                const extraOps = Object.values(adminPublicOperatorsMap).filter(op => !/^op_[1-5]$/.test(op.id));
+                const extraOpsHtml = extraOps.length > 0 ? `
+                    <div class="pt-4 border-t border-slate-200">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Acessos Personalizados Extras (${extraOps.length})</h4>
+                        <div class="flex flex-wrap gap-2">
+                            ${extraOps.map(op => {
+                                const m = Object.values(op.checks || {}).filter(v => v && v.checked).length;
+                                const safeName = escapeHtmlSimple(op.operatorName || op.id).replace(/'/g, "\\'");
+                                return `<button type="button" onclick="window.app.openPublicOperatorDetailModal('${activeChk.id}', '${escapeHtmlSimple(op.id)}', '${safeName}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-semibold flex items-center gap-2 transition">
+                                    <span>👤 ${escapeHtmlSimple(op.operatorName || op.id)}</span>
+                                    <span class="px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded text-[10px] font-bold">${m}/${totalAlunos}</span>
+                                </button>`;
+                            }).join('')}
+                        </div>
+                    </div>` : '';
+
+                activePanel.classList.remove('hidden');
+                activePanel.innerHTML = `
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-teal-200 space-y-5">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 flex items-center gap-1">
+                                    <i data-lucide="link-2" class="w-3.5 h-3.5"></i> Checklist Ativo para Compartilhamento Sem Login
+                                </span>
+                                <h3 class="text-lg font-black text-slate-900 mt-0.5">${escapeHtmlSimple(activeChk.titulo || 'Checklist')}</h3>
+                                <p class="text-xs text-slate-500">${escapeHtmlSimple(activeChk.turmaNome || 'Todas as Turmas')} • <strong>${totalAlunos} aluno(s)</strong></p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="window.app.copyPublicChecklistLink('${activeChk.id}', null)" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-xs">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Link Geral
+                                </button>
+                                <button type="button" onclick="window.app.sharePublicChecklistWhatsApp('${activeChk.id}', null)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-xs">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Enviar Link Geral
+                                </button>
+                                <button type="button" onclick="window.app.openPublicChecklistNewTab('${activeChk.id}', null)" class="bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir Aba Sem Login
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3 flex items-center gap-1.5">
+                                <i data-lucide="users" class="w-4 h-4 text-teal-600"></i> 5 Acessos Simultâneos Independentes (Envie 1 link para cada pessoa):
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                                ${operatorCardsHtml}
+                            </div>
+                        </div>
+
+                        ${extraOpsHtml}
+                    </div>`;
+
+                lucide.createIcons();
+            }
+
+            // Submit do formulário de publicação de Checklist Sem Login
+            const formPublicChecklist = document.getElementById('form-public-checklist');
+            if (formPublicChecklist) {
+                formPublicChecklist.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    if (!userId) return;
+
+                    const titulo = document.getElementById('pub-admin-titulo').value.trim();
+                    const turmaId = document.getElementById('pub-admin-turma').value || 'ALL';
+                    const filtroContrato = document.getElementById('pub-admin-filtro').value || 'ALL';
+                    const operators = [1, 2, 3, 4, 5].map(n => {
+                        const v = document.getElementById(`pub-admin-op-${n}`)?.value.trim();
+                        return v || `Pessoa ${n}`;
+                    });
+
+                    const alunosFiltrados = dbState.alunos
+                        .filter(a => turmaId === 'ALL' || getTurmaDoItem(a) === turmaId)
+                        .filter(a => filtroContrato !== 'COM_CONTRATO' || hasContract(a))
+                        .map(a => ({
+                            id: a.id,
+                            nome: a.nome || '',
+                            pai: a.pai || '',
+                            turmaNome: getNomeTurma(a.turmaId),
+                            temContrato: hasContract(a)
+                        }));
+
+                    if (alunosFiltrados.length === 0) {
+                        alert('Nenhum aluno encontrado para a turma e filtro selecionados. Cadastre alunos primeiro ou escolha outra turma.');
+                        return;
+                    }
+
+                    const turmaNome = turmaId === 'ALL' ? 'Todas as Turmas' : getNomeTurma(turmaId);
+                    const shareId = `chk_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 6)}`;
+                    const nowIso = new Date().toISOString();
+
+                    const payload = {
+                        titulo,
+                        turmaId,
+                        turmaNome,
+                        filtroContrato,
+                        operators,
+                        alunos: alunosFiltrados,
+                        ownerUid: userId,
+                        createdAt: nowIso,
+                        updatedAt: nowIso
+                    };
+
+                    try {
+                        await setDoc(doc(db, `users/${userId}/checklists_publicos/${shareId}`), payload);
+                        try {
+                            await setDoc(doc(db, 'public_checklists', shareId), payload);
+                        } catch (pubErr) {
+                            console.warn('Publicação na coleção pública sem permissão (link embutido continuará funcionando 100%):', pubErr);
+                        }
+
+                        // Salva também no cache local do aparelho
+                        try {
+                            const rawCache = localStorage.getItem('formatura_pub_cache_list_v1');
+                            const cacheObj = rawCache ? JSON.parse(rawCache) : {};
+                            cacheObj[shareId] = { id: shareId, ...payload };
+                            localStorage.setItem('formatura_pub_cache_list_v1', JSON.stringify(cacheObj));
+                        } catch (cacheErr) {}
+
+                        adminSelectedPublicChecklistId = shareId;
+                        subscribeAdminPublicOperators(shareId);
+                        document.getElementById('pub-admin-titulo').value = '';
+                        alert(`✅ Checklist "${titulo}" publicado com ${alunosFiltrados.length} alunos!\n\nAgora você já pode copiar ou enviar os 5 links independentes abaixo.`);
+                    } catch (err) {
+                        console.error('Erro ao publicar checklist sem login:', err);
+                        alert('Erro ao publicar checklist. Verifique sua conexão.');
+                    }
+                });
+            }
+
+            // Detectar abertura direta via Link Público Sem Login (?checklist=... ou ?modo=checklist)
+            (function initPublicChecklistFromUrl() {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const checklistId = params.get('checklist');
+                    const pessoaParam = params.get('pessoa');
+                    const modo = params.get('modo');
+                    let encodedData = null;
+                    if (window.location.hash && window.location.hash.includes('d=')) {
+                        encodedData = window.location.hash.split('d=')[1].split('&')[0];
+                    }
+
+                    if (checklistId || encodedData) {
+                        window.app.enterPublicChecklistMode({
+                            shareId: checklistId,
+                            encodedData,
+                            pessoaParam
+                        });
+                    } else if (modo === 'checklist') {
+                        window.app.switchLoginTab('checklist');
+                    }
+                } catch (e) {
+                    console.warn('Aviso ao verificar URL de checklist público:', e);
+                }
+            })();
 
             // Detecção e Otimizações de Celular
             function applyMobileOptimizations() {

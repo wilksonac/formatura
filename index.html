@@ -10946,83 +10946,82 @@ ${url}`;
                 const activeCallLimit = normalizeCallQueueLimit(activeChk.callQueueLimit);
                 const callLimitButtonsHtml = [1, 2, 3, 4, 5].map(n => {
                     const isSelected = activeCallLimit === n;
-                    return `<button type="button" onclick="window.app.updatePublicChecklistCallLimit('${activeChk.id}', ${n})" class="px-3.5 py-2 rounded-xl text-xs font-black border transition flex items-center gap-1.5 ${isSelected ? 'bg-amber-500 text-white border-amber-600 shadow-sm ring-2 ring-amber-400/40' : 'bg-white hover:bg-amber-50 text-slate-700 border-slate-200 hover:border-amber-300'}">
-                        <span>${n} ${n === 1 ? 'pessoa' : 'pessoas'}</span>
-                        ${isSelected ? '<span class="text-[10px] bg-white/25 px-1.5 py-0.2 rounded-full">ATIVO</span>' : ''}
-                    </button>`;
+                    return `<button type="button" onclick="window.app.updatePublicChecklistCallLimit('${activeChk.id}', ${n})" title="Avisar até ${n} ${n === 1 ? 'pessoa' : 'pessoas'} por estúdio" class="px-2.5 py-1 rounded-lg text-xs font-black border transition ${isSelected ? 'bg-amber-500 text-white border-amber-600 shadow-2xs' : 'bg-white hover:bg-amber-50 text-slate-700 border-slate-200 hover:border-amber-300'}">${n}</button>`;
                 }).join('');
 
                 activePanel.classList.remove('hidden');
                 activePanel.innerHTML = `
-                    <!-- DESTAQUE: MÓDULO DOS PAIS (FILA AO VIVO + NOTIFICAÇÃO + QR CODE MESAS) -->
-                    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-5 sm:p-6 rounded-2xl shadow-md space-y-4">
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div class="space-y-1">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-black uppercase tracking-wider">
-                                    <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Módulo dos Pais (Sem Login)
-                                </span>
-                                <h3 class="text-lg sm:text-xl font-black">Acompanhamento da Fila nas Mesas</h3>
-                                <p class="text-xs text-blue-100 max-w-xl">
-                                    Envie este link único para os pais ou imprima o QR Code das mesas. Cada responsável escolhe o nome do filho(a), vê sua ordem na fila ao vivo e recebe <strong>notificação no celular</strong> assim que for chamado!
-                                </p>
-                                <p class="text-[11px] font-mono bg-white/10 px-2.5 py-1 rounded-lg inline-block mt-1 break-all">${escapeHtmlSimple(parentUrl)}</p>
+                    <!-- LINKS RÁPIDOS MINIMALISTAS: PAIS + DIREÇÃO LADO A LADO -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                        <!-- Card Compacto: Fila dos Pais -->
+                        <div class="bg-white border border-blue-200 rounded-xl p-3.5 shadow-2xs flex flex-col justify-between gap-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center flex-shrink-0">
+                                        <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <h3 class="text-sm font-black text-slate-900 truncate">Fila dos Pais (Mesas)</h3>
+                                            <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-bold flex-shrink-0">Sem login</span>
+                                        </div>
+                                        <p class="text-[11px] font-mono text-slate-400 truncate" title="${escapeHtmlSimple(parentUrl)}">${escapeHtmlSimple(parentUrl)}</p>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="flex flex-wrap gap-2 flex-shrink-0">
-                                <button type="button" onclick="window.app.copyParentQueueLink('${activeChk.id}')" class="bg-white hover:bg-blue-50 text-blue-900 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition shadow-xs">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Link Pais
+                            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+                                <button type="button" onclick="window.app.copyParentQueueLink('${activeChk.id}')" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar
                                 </button>
-                                <button type="button" onclick="window.app.shareParentQueueWhatsApp('${activeChk.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-white px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition shadow-xs">
-                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Grupo WhatsApp
+                                <button type="button" onclick="window.app.shareParentQueueWhatsApp('${activeChk.id}')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
                                 </button>
-                                <button type="button" onclick="window.app.openParentQueueNewTab('${activeChk.id}')" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir Tela Pais
+                                <button type="button" onclick="window.app.openParentQueueNewTab('${activeChk.id}')" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir
                                 </button>
-                                <button type="button" onclick="window.app.printParentQueueQRPoster('${activeChk.id}')" class="bg-amber-400 hover:bg-amber-300 text-amber-950 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition shadow-xs">
-                                    <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR Code Mesas
+                                <button type="button" onclick="window.app.printParentQueueQRPoster('${activeChk.id}')" class="px-2.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
+                                    <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR Mesas
                                 </button>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- DESTAQUE: DASHBOARD DA ESCOLA / DIREÇÃO (SOMENTE LEITURA • TEMPO REAL) -->
-                    <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-5 sm:p-6 rounded-2xl shadow-md border border-slate-700">
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div class="space-y-1">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-black uppercase tracking-wider">
-                                    <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Dashboard da Escola (Direção • Somente Leitura)
-                                </span>
-                                <h3 class="text-base sm:text-lg font-black">Painel Geral para Direção / Coordenação</h3>
-                                <p class="text-xs text-slate-300 max-w-xl">
-                                    Compartilhe este link exclusivo com a direção da escola para acompanhar o <strong>progresso geral ao vivo</strong> (% concluído, status dos 6 estúdios, turmas e quais alunos já finalizaram) — sem acesso ao financeiro ou edições.
-                                </p>
-                                <p class="text-[11px] font-mono bg-white/10 px-2.5 py-1 rounded-lg inline-block mt-1 break-all text-emerald-200">${escapeHtmlSimple(schoolUrl)}</p>
+                        <!-- Card Compacto: Dashboard da Direção / Escola -->
+                        <div class="bg-white border border-slate-300 rounded-xl p-3.5 shadow-2xs flex flex-col justify-between gap-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-8 h-8 rounded-lg bg-slate-900 text-emerald-400 flex items-center justify-center flex-shrink-0">
+                                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <h3 class="text-sm font-black text-slate-900 truncate">Painel da Direção / Escola</h3>
+                                            <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold flex-shrink-0">Somente leitura</span>
+                                        </div>
+                                        <p class="text-[11px] font-mono text-slate-400 truncate" title="${escapeHtmlSimple(schoolUrl)}">${escapeHtmlSimple(schoolUrl)}</p>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="flex flex-wrap gap-2 flex-shrink-0">
-                                <button type="button" onclick="window.app.copySchoolDashboardLink('${activeChk.id}')" class="bg-white hover:bg-slate-100 text-slate-900 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition shadow-xs">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Link Escola
+                            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+                                <button type="button" onclick="window.app.copySchoolDashboardLink('${activeChk.id}')" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar
                                 </button>
-                                <button type="button" onclick="window.app.shareSchoolDashboardWhatsApp('${activeChk.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-white px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition shadow-xs">
-                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp Direção
+                                <button type="button" onclick="window.app.shareSchoolDashboardWhatsApp('${activeChk.id}')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
                                 </button>
-                                <button type="button" onclick="window.app.openSchoolDashboardNewTab('${activeChk.id}')" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                                <button type="button" onclick="window.app.openSchoolDashboardNewTab('${activeChk.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
                                     <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir Painel
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- CONTROLE AO VIVO NO DIA DO EVENTO: QUANTAS PESSOAS CHAMAR PARA A FILA -->
-                    <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 shadow-2xs">
-                        <div class="space-y-1">
-                            <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-amber-800">
-                                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-amber-600"></i> Controle ao Vivo no Dia do Evento
-                            </span>
-                            <h4 class="text-sm sm:text-base font-black text-slate-900">Quantas pessoas avisar para ir para a fila física?</h4>
-                            <p class="text-xs text-slate-600">
-                                Regra atual: <strong class="text-amber-900">${activeCallLimit === 1 ? 'Avisar apenas o #1 (1 pessoa por vez na fila)' : `Avisar do #1 ao #${activeCallLimit} (${activeCallLimit} pessoas por vez na fila)`}</strong>. Alterar aqui atualiza os 6 estúdios e todos os celulares dos pais na hora!
-                            </p>
+                    <!-- BARRA COMPACTA AO VIVO: QUANTAS PESSOAS CHAMAR PARA A FILA -->
+                    <div class="bg-amber-50/80 border border-amber-200 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-xs text-slate-800">
+                            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-600 flex-shrink-0"></i>
+                            <span><strong>Chamar para a fila:</strong> ${activeCallLimit === 1 ? 'apenas o #1 (1 pessoa)' : `do #1 ao #${activeCallLimit} (${activeCallLimit} pessoas)`} <span class="text-slate-500 hidden sm:inline">• atualiza ao vivo</span></span>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                        <div class="flex items-center gap-1.5">
                             ${callLimitButtonsHtml}
                         </div>
                     </div>

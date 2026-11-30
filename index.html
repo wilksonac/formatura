@@ -506,31 +506,32 @@
                 <!-- Card de Status Principal do Filho (Chamado / Em Fotos / Na Mesa / Aguardando) -->
                 <div id="parent-q-status-hero"></div>
 
-                <!-- Progresso do Filho nos Estúdios -->
-                <div id="parent-q-child-studios-card" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-                            <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i> Andamento por Estúdio
-                        </h3>
+                <!-- 1º: Fila Ao Vivo nos Estúdios (Com Destaque Forte para a Fila Atual do Filho) -->
+                <div id="parent-q-live-queue-card" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3 transition">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="list-ordered" class="w-4 h-4 text-teal-600"></i> Fila Ao Vivo nos Estúdios
+                            </h3>
+                            <p id="parent-q-live-queue-subtitle" class="text-[11px] text-slate-500">Veja quem está fazendo fotos agora e a ordem exata da fila</p>
+                        </div>
                         <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Ao vivo
                         </span>
                     </div>
-                    <div id="parent-q-child-studios-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-                </div>
-
-                <!-- Visão Transparente da Fila em Tempo Real -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-                                <i data-lucide="list-ordered" class="w-4 h-4 text-teal-600"></i> Fila Ao Vivo nos Estúdios
-                            </h3>
-                            <p class="text-[11px] text-slate-500">Veja quem está fazendo fotos agora e a ordem exata da fila</p>
-                        </div>
-                    </div>
+                    <div id="parent-q-active-queue-banner" class="hidden"></div>
                     <div id="parent-q-studio-tabs" class="flex flex-wrap gap-1.5"></div>
                     <div id="parent-q-live-queue-detail" class="space-y-2.5 pt-1"></div>
+                </div>
+
+                <!-- 2º: Resumo Geral por Estúdio (Abaixo da Fila Ao Vivo) -->
+                <div id="parent-q-child-studios-card" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i> Resumo dos Outros Estúdios
+                        </h3>
+                    </div>
+                    <div id="parent-q-child-studios-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                 </div>
             </div>
         </main>
@@ -2080,7 +2081,7 @@
                             <i data-lucide="settings-2" class="w-5 h-5 text-teal-600"></i> Configurar & Publicar Novo Checklist (Sem Login)
                         </h2>
                         <form id="form-public-checklist" class="space-y-4">
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-600 mb-1">Título do Checklist</label>
                                     <input type="text" id="pub-admin-titulo" placeholder="Ex: Formatura ABC 2026 - Dia das Fotos" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-500" required>
@@ -2096,6 +2097,16 @@
                                     <select id="pub-admin-filtro" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 bg-white">
                                         <option value="ALL">Todos os Alunos da Turma</option>
                                         <option value="COM_CONTRATO">Apenas Alunos com Contrato</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Avisar quantos para a fila?</label>
+                                    <select id="pub-admin-call-limit" class="w-full p-2.5 border border-amber-300 rounded-xl text-sm font-bold text-amber-900 focus:ring-2 focus:ring-amber-500 bg-amber-50/60">
+                                        <option value="1" selected>🔔 1 pessoa na fila (Padrão)</option>
+                                        <option value="2">🔔 2 pessoas na fila</option>
+                                        <option value="3">🔔 3 pessoas na fila</option>
+                                        <option value="4">🔔 4 pessoas na fila</option>
+                                        <option value="5">🔔 5 pessoas na fila</option>
                                     </select>
                                 </div>
                             </div>
@@ -2632,12 +2643,19 @@
             let unsubscribeParentDoc = null;
             let unsubscribeParentOps = null;
             let adminPublicOperatorsMap = {}; // { op_1: { operatorName, checks, totalMarcados, updatedAt }, ... }
+            function normalizeCallQueueLimit(val) {
+                const n = parseInt(val, 10);
+                if (isNaN(n) || n < 1) return 1;
+                if (n > 10) return 10;
+                return n;
+            }
             let publicChecklistState = {
                 shareId: null,
                 titulo: 'Controle do Estúdio',
                 turmaNome: '',
                 alunos: [],
                 operators: [...DEFAULT_PUBLIC_OPERATORS],
+                callQueueLimit: 1,
                 operatorKey: null,
                 operatorName: null,
                 checks: {},
@@ -2652,6 +2670,7 @@
                 turmaNome: '',
                 alunos: [],
                 operators: [...DEFAULT_PUBLIC_OPERATORS],
+                callQueueLimit: 1,
                 studiosMap: {}, // { op_1: { operatorName, checks, ... }, ... }
                 selectedChildId: null,
                 childSearch: '',
@@ -7938,6 +7957,7 @@ WhatsApp: (81) 98845-6625`;
                                     titulo: d.titulo || 'Checklist de Alunos',
                                     turmaNome: d.turmaNome || 'Turma Geral',
                                     operators: normalizePublicOperators(d.operators),
+                                    callQueueLimit: normalizeCallQueueLimit(d.callQueueLimit),
                                     alunos: Array.isArray(d.alunos) ? d.alunos : []
                                 };
                                 cloudDocLoaded = true;
@@ -7984,6 +8004,7 @@ WhatsApp: (81) 98845-6625`;
                     publicChecklistState.titulo = loadedData.titulo || 'Checklist de Alunos';
                     publicChecklistState.turmaNome = loadedData.turmaNome || 'Turma Geral';
                     publicChecklistState.operators = normalizePublicOperators(loadedData.operators);
+                    publicChecklistState.callQueueLimit = normalizeCallQueueLimit(loadedData.callQueueLimit);
                     publicChecklistState.alunos = loadedData.alunos || [];
                     publicChecklistState.cloudConnected = cloudDocLoaded;
                     publicChecklistState.search = '';
@@ -7992,13 +8013,14 @@ WhatsApp: (81) 98845-6625`;
                     const searchInp = document.getElementById('pub-chk-search');
                     if (searchInp) searchInp.value = '';
 
-                    // Listener em tempo real na lista de alunos se a nuvem estiver disponível
+                    // Listener em tempo real na lista de alunos e limite da fila se a nuvem estiver disponível
                     if (cloudDocLoaded && shareId) {
                         unsubscribePublicDoc = onSnapshot(doc(db, 'public_checklists', shareId), (snap) => {
                             if (snap.exists()) {
                                 const d = snap.data();
                                 publicChecklistState.titulo = d.titulo || publicChecklistState.titulo;
                                 publicChecklistState.turmaNome = d.turmaNome || publicChecklistState.turmaNome;
+                                publicChecklistState.callQueueLimit = normalizeCallQueueLimit(d.callQueueLimit);
                                 if (Array.isArray(d.operators)) {
                                     publicChecklistState.operators = normalizePublicOperators(d.operators);
                                 }
@@ -8241,9 +8263,9 @@ WhatsApp: (81) 98845-6625`;
                     }
                     const now = Date.now();
                     const hora = new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                    // Verifica se já existe alguém na fila antes dele
+                    const callLimit = normalizeCallQueueLimit(publicChecklistState.callQueueLimit);
                     const beforeSummary = getStudioQueueSummary(publicChecklistState.checks, publicChecklistState.alunos);
-                    const isFirstInQueue = beforeSummary.inQueue.length === 0;
+                    const entersWithinCallLimit = beforeSummary.inQueue.length < callLimit;
 
                     publicChecklistState.checks[alunoId] = {
                         status: 'NA_FILA',
@@ -8251,7 +8273,7 @@ WhatsApp: (81) 98845-6625`;
                         at: hora,
                         queueEnteredAt: hora,
                         queueEnteredAtMs: now,
-                        calledAtMs: isFirstInQueue ? now : 0,
+                        calledAtMs: entersWithinCallLimit ? now : 0,
                         startedAt: null,
                         startedAtMs: null,
                         finishedAt: null,
@@ -8283,14 +8305,14 @@ WhatsApp: (81) 98845-6625`;
                         finishedAtMs: null
                     };
 
-                    // Chama automaticamente o novo #1 da fila (para que apenas 1 família fique na fila!)
+                    // Chama automaticamente os N primeiros da fila conforme configuração do evento (1, 2, 3...)
+                    const callLimit = normalizeCallQueueLimit(publicChecklistState.callQueueLimit);
                     const afterSummary = getStudioQueueSummary(publicChecklistState.checks, publicChecklistState.alunos);
-                    if (afterSummary.inQueue.length > 0) {
-                        const nextAlunoId = afterSummary.inQueue[0].aluno.id;
-                        if (publicChecklistState.checks[nextAlunoId] && !publicChecklistState.checks[nextAlunoId].calledAtMs) {
-                            publicChecklistState.checks[nextAlunoId].calledAtMs = now;
+                    afterSummary.inQueue.slice(0, callLimit).forEach(({ aluno }) => {
+                        if (publicChecklistState.checks[aluno.id] && !publicChecklistState.checks[aluno.id].calledAtMs) {
+                            publicChecklistState.checks[aluno.id].calledAtMs = now;
                         }
-                    }
+                    });
 
                     persistPublicOperatorChecks();
                     renderPublicChecklistUI();
@@ -8318,14 +8340,14 @@ WhatsApp: (81) 98845-6625`;
                         finishedAtMs: now
                     };
 
-                    // Garante que o próximo (#1) da fila receba a chamada imediatamente
+                    // Garante que os N primeiros da fila recebam chamada
+                    const callLimit = normalizeCallQueueLimit(publicChecklistState.callQueueLimit);
                     const afterSummary = getStudioQueueSummary(publicChecklistState.checks, publicChecklistState.alunos);
-                    if (afterSummary.inQueue.length > 0) {
-                        const nextAlunoId = afterSummary.inQueue[0].aluno.id;
-                        if (publicChecklistState.checks[nextAlunoId]) {
-                            publicChecklistState.checks[nextAlunoId].calledAtMs = now;
+                    afterSummary.inQueue.slice(0, callLimit).forEach(({ aluno }) => {
+                        if (publicChecklistState.checks[aluno.id] && !publicChecklistState.checks[aluno.id].calledAtMs) {
+                            publicChecklistState.checks[aluno.id].calledAtMs = now;
                         }
-                    }
+                    });
 
                     persistPublicOperatorChecks();
                     renderPublicChecklistUI();
@@ -8350,14 +8372,14 @@ WhatsApp: (81) 98845-6625`;
                     }
                     delete publicChecklistState.checks[alunoId];
 
-                    // Atualiza chamada do novo #1 se necessário
+                    // Atualiza chamada dos N primeiros da fila se necessário
+                    const callLimit = normalizeCallQueueLimit(publicChecklistState.callQueueLimit);
                     const afterSummary = getStudioQueueSummary(publicChecklistState.checks, publicChecklistState.alunos);
-                    if (afterSummary.inQueue.length > 0) {
-                        const nextAlunoId = afterSummary.inQueue[0].aluno.id;
-                        if (publicChecklistState.checks[nextAlunoId] && !publicChecklistState.checks[nextAlunoId].calledAtMs) {
-                            publicChecklistState.checks[nextAlunoId].calledAtMs = Date.now();
+                    afterSummary.inQueue.slice(0, callLimit).forEach(({ aluno }) => {
+                        if (publicChecklistState.checks[aluno.id] && !publicChecklistState.checks[aluno.id].calledAtMs) {
+                            publicChecklistState.checks[aluno.id].calledAtMs = Date.now();
                         }
-                    }
+                    });
 
                     persistPublicOperatorChecks();
                     renderPublicChecklistUI();
@@ -8453,6 +8475,7 @@ WhatsApp: (81) 98845-6625`;
                                     titulo: d.titulo || 'Fila das Fotos ao Vivo',
                                     turmaNome: d.turmaNome || 'Turma Geral',
                                     operators: normalizePublicOperators(d.operators),
+                                    callQueueLimit: normalizeCallQueueLimit(d.callQueueLimit),
                                     alunos: Array.isArray(d.alunos) ? d.alunos : []
                                 };
                             }
@@ -8496,6 +8519,7 @@ WhatsApp: (81) 98845-6625`;
                     parentQueueState.titulo = loadedData.titulo;
                     parentQueueState.turmaNome = loadedData.turmaNome;
                     parentQueueState.operators = normalizePublicOperators(loadedData.operators);
+                    parentQueueState.callQueueLimit = normalizeCallQueueLimit(loadedData.callQueueLimit);
                     parentQueueState.alunos = [...loadedData.alunos].sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
                     parentQueueState.activeStudioTab = 'op_1';
 
@@ -8717,7 +8741,51 @@ _Wilkson Fotografias_`;
                     printWin.focus();
                     setTimeout(() => printWin.print(), 700);
                 },
+                focusMyActiveParentStudio: (opKey) => {
+                    parentQueueState._userPickedTab = false;
+                    parentQueueState.activeStudioTab = opKey;
+                    renderParentQueueUI();
+                },
                 // --- ADMIN: GESTÃO DOS CHECKLISTS SEM LOGIN ---
+                updatePublicChecklistCallLimit: async (shareId, newLimit) => {
+                    if (!userId || !shareId) return;
+                    const limit = normalizeCallQueueLimit(newLimit);
+                    const nowIso = new Date().toISOString();
+                    const localChk = dbState.checklistsPublicos.find(c => c.id === shareId);
+                    if (localChk) {
+                        localChk.callQueueLimit = limit;
+                        localChk.updatedAt = nowIso;
+                        renderPublicChecklistAdmin();
+                    }
+                    try {
+                        await setDoc(doc(db, `users/${userId}/checklists_publicos/${shareId}`), {
+                            callQueueLimit: limit,
+                            updatedAt: nowIso
+                        }, { merge: true });
+                        try {
+                            await setDoc(doc(db, 'public_checklists', shareId), {
+                                callQueueLimit: limit,
+                                updatedAt: nowIso
+                            }, { merge: true });
+                        } catch (pubErr) {
+                            console.warn('Aviso ao atualizar limite na coleção pública:', pubErr);
+                        }
+                        try {
+                            const rawCache = localStorage.getItem('formatura_pub_cache_list_v1');
+                            if (rawCache) {
+                                const cacheObj = JSON.parse(rawCache);
+                                if (cacheObj[shareId]) {
+                                    cacheObj[shareId].callQueueLimit = limit;
+                                    cacheObj[shareId].updatedAt = nowIso;
+                                    localStorage.setItem('formatura_pub_cache_list_v1', JSON.stringify(cacheObj));
+                                }
+                            }
+                        } catch (cacheErr) {}
+                    } catch (err) {
+                        console.error('Erro ao atualizar limite da fila:', err);
+                        alert('Erro ao alterar a quantidade de chamadas na fila.');
+                    }
+                },
                 selectAdminPublicChecklist: (shareId) => {
                     adminSelectedPublicChecklistId = shareId;
                     subscribeAdminPublicOperators(shareId);
@@ -9006,6 +9074,7 @@ ${url}`;
                 const allAlunos = Array.isArray(publicChecklistState.alunos) ? publicChecklistState.alunos : [];
                 const checks = publicChecklistState.checks || {};
                 const summary = getStudioQueueSummary(checks, allAlunos);
+                const callLimit = normalizeCallQueueLimit(publicChecklistState.callQueueLimit);
 
                 const total = allAlunos.length;
                 const queueCount = summary.inQueue.length;
@@ -9054,29 +9123,34 @@ ${url}`;
                             </div>
                         </div>`;
 
+                    const queueRuleLabel = callLimit === 1
+                        ? 'Apenas o #1 na fila • #2+ na mesa'
+                        : `Chamando #1 ao #${callLimit} para a fila • #${callLimit + 1}+ na mesa`;
+
                     const queueCardsHtml = summary.inQueue.length > 0
                         ? `
                         <div class="bg-white rounded-2xl border border-amber-200 shadow-xs overflow-hidden">
-                            <div class="px-4 py-2.5 bg-amber-50 border-b border-amber-200/80 flex items-center justify-between gap-2">
+                            <div class="px-4 py-2.5 bg-amber-50 border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-black text-amber-900 flex items-center gap-1.5">
                                     <i data-lucide="list-ordered" class="w-4 h-4 text-amber-600"></i> Fila deste Estúdio (${summary.inQueue.length} aguardando)
                                 </span>
-                                <span class="text-[10px] font-bold text-amber-700">Apenas o #1 fica na fila • #2+ na mesa</span>
+                                <span class="text-[10px] font-bold text-amber-700">${queueRuleLabel}</span>
                             </div>
                             <div class="divide-y divide-slate-100">
                                 ${summary.inQueue.map(({ aluno, entry }, idx) => {
                                     const pos = idx + 1;
-                                    const isNext = pos === 1;
+                                    const isCalled = pos <= callLimit;
                                     const safeId = escapeHtmlSimple(aluno.id).replace(/'/g, "\\'");
+                                    const calledBadgeLabel = pos === 1 ? '🔔 PRÓXIMO (NA FILA)' : `🔔 #${pos} CHAMADO À FILA`;
                                     return `
-                                    <div class="p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${isNext ? 'bg-emerald-50/70' : 'bg-white'}">
+                                    <div class="p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${isCalled ? 'bg-emerald-50/70' : 'bg-white'}">
                                         <div class="flex items-center gap-3 min-w-0">
-                                            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black flex-shrink-0 ${isNext ? 'bg-emerald-600 text-white shadow-xs' : 'bg-amber-100 text-amber-800'}">#${pos}</span>
+                                            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black flex-shrink-0 ${isCalled ? 'bg-emerald-600 text-white shadow-xs' : 'bg-amber-100 text-amber-800'}">#${pos}</span>
                                             <div class="min-w-0">
                                                 <div class="flex flex-wrap items-center gap-1.5">
                                                     <p class="text-sm font-black text-slate-900 truncate">${escapeHtmlSimple(aluno.nome)}</p>
-                                                    ${isNext
-                                                        ? '<span class="px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-black rounded-full animate-pulse">🔔 PRÓXIMO (NA FILA)</span>'
+                                                    ${isCalled
+                                                        ? `<span class="px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-black rounded-full ${pos === 1 ? 'animate-pulse' : ''}">${calledBadgeLabel}</span>`
                                                         : '<span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-full">🪑 Na mesa</span>'}
                                                 </div>
                                                 <p class="text-[11px] text-slate-500 truncate">Chegou às ${escapeHtmlSimple(entry?.queueEnteredAt || '--:--')}${aluno.pai ? ` • Resp: ${escapeHtmlSimple(aluno.pai)}` : ''}</p>
@@ -9086,7 +9160,7 @@ ${url}`;
                                             <button type="button" onclick="window.app.startStudentPhotos('${safeId}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1">
                                                 <i data-lucide="camera" class="w-3.5 h-3.5"></i> Iniciar Fotos
                                             </button>
-                                            ${isNext ? `
+                                            ${isCalled ? `
                                             <button type="button" onclick="window.app.pingNextStudentInQueue('${safeId}')" title="Reenviar alerta sonoro/notificação para o celular do responsável" class="p-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-xl transition">
                                                 <i data-lucide="bell-ring" class="w-4 h-4"></i>
                                             </button>` : ''}
@@ -9222,15 +9296,20 @@ ${url}`;
                             </button>`;
                     } else if (st === 'NA_FILA') {
                         const pos = queuePosMap[aluno.id] || 1;
-                        cardCls = pos === 1 ? 'bg-emerald-50/70 border-emerald-300' : 'bg-amber-50/60 border-amber-200';
-                        badgeHtml = pos === 1
-                            ? '<span class="px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-black rounded-full">🔔 #1 Próximo</span>'
+                        const isCalled = pos <= callLimit;
+                        cardCls = isCalled ? 'bg-emerald-50/70 border-emerald-300' : 'bg-amber-50/60 border-amber-200';
+                        badgeHtml = isCalled
+                            ? `<span class="px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-black rounded-full">🔔 #${pos} ${pos === 1 ? 'Próximo' : 'Na Fila'}</span>`
                             : `<span class="px-2 py-0.5 bg-amber-200 text-amber-900 text-[10px] font-black rounded-full">#${pos} Na Mesa</span>`;
                         timeSubtitle = entry?.queueEnteredAt ? ` • Chegou ${escapeHtmlSimple(entry.queueEnteredAt)}` : '';
                         actionsHtml = `
                             <button type="button" onclick="window.app.startStudentPhotos('${safeId}')" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1">
                                 <i data-lucide="camera" class="w-3.5 h-3.5"></i> Iniciar Fotos
                             </button>
+                            ${isCalled ? `
+                            <button type="button" onclick="window.app.pingNextStudentInQueue('${safeId}')" title="Reenviar alerta para o celular" class="p-2 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-xl transition">
+                                <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                            </button>` : ''}
                             <button type="button" onclick="window.app.resetStudentQueueStatus('${safeId}')" title="Tirar da fila" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-xl transition">
                                 <i data-lucide="undo-2" class="w-4 h-4"></i>
                             </button>`;
@@ -9461,10 +9540,12 @@ ${url}`;
                         parentQueueState.titulo = d.titulo || parentQueueState.titulo;
                         parentQueueState.turmaNome = d.turmaNome || parentQueueState.turmaNome;
                         parentQueueState.operators = normalizePublicOperators(d.operators);
+                        parentQueueState.callQueueLimit = normalizeCallQueueLimit(d.callQueueLimit);
                         if (Array.isArray(d.alunos)) {
                             parentQueueState.alunos = [...d.alunos].sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
                         }
                         renderParentQueueUI();
+                        checkAndNotifyParentIfCalled(false);
                     }
                 }, () => {});
 
@@ -9482,9 +9563,17 @@ ${url}`;
             async function forceRefreshParentStudios(forceReAlertOnWake = false) {
                 if (!isParentQueueMode || !parentQueueState.shareId) return;
                 try {
-                    const snap = await getDocs(collection(db, 'public_checklists', parentQueueState.shareId, 'operadores'));
+                    const [mainSnap, opsSnap] = await Promise.all([
+                        getDoc(doc(db, 'public_checklists', parentQueueState.shareId)),
+                        getDocs(collection(db, 'public_checklists', parentQueueState.shareId, 'operadores'))
+                    ]);
+                    if (mainSnap && mainSnap.exists()) {
+                        const d = mainSnap.data();
+                        parentQueueState.callQueueLimit = normalizeCallQueueLimit(d.callQueueLimit);
+                        if (d.operators) parentQueueState.operators = normalizePublicOperators(d.operators);
+                    }
                     const map = {};
-                    snap.docs.forEach(d => {
+                    opsSnap.docs.forEach(d => {
                         map[d.id] = { id: d.id, ...d.data() };
                     });
                     parentQueueState.studiosMap = map;
@@ -9544,14 +9633,17 @@ ${url}`;
                 parentQueueState.repeatAlertCount = 0;
             }
 
-            function fireSingleParentCallAlert(studioLabel, childName, opKey) {
+            function fireSingleParentCallAlert(studioLabel, childName, opKey, queuePos = 1) {
                 playParentCallChime(false);
                 try {
                     if (navigator.vibrate) navigator.vibrate([260, 120, 260, 120, 480]);
                 } catch (e) {}
+                const posMsg = queuePos === 1
+                    ? `${childName} é o próximo a ser atendido! Dirija-se agora à fila do ${studioLabel}.`
+                    : `${childName} está em ${queuePos}º e já foi chamado! Dirija-se agora à fila do ${studioLabel}.`;
                 sendParentSystemNotification(
                     `🔔 Sua vez na fila! (${studioLabel})`,
-                    `${childName} é o próximo a ser atendido! Dirija-se agora à fila do ${studioLabel}.`,
+                    posMsg,
                     `fila_${parentQueueState.shareId}_${opKey}`
                 );
             }
@@ -9561,6 +9653,7 @@ ${url}`;
                 const child = parentQueueState.alunos.find(a => a.id === parentQueueState.selectedChildId);
                 if (!child) return;
 
+                const callLimit = normalizeCallQueueLimit(parentQueueState.callQueueLimit);
                 let hasActiveCall = false;
                 let activeUnackToken = null;
 
@@ -9569,8 +9662,10 @@ ${url}`;
                     const studioData = parentQueueState.studiosMap[opKey];
                     if (!studioData || !studioData.checks) return;
                     const summary = getStudioQueueSummary(studioData.checks, parentQueueState.alunos);
-                    if (summary.inQueue.length > 0 && summary.inQueue[0].aluno.id === child.id) {
-                        const entry = summary.inQueue[0].entry;
+                    const qIdx = summary.inQueue.findIndex(item => item.aluno.id === child.id);
+                    if (qIdx >= 0 && qIdx < callLimit) {
+                        const queuePos = qIdx + 1;
+                        const entry = summary.inQueue[qIdx].entry;
                         const token = `${opKey}__${entry?.queueEnteredAtMs || 0}__${entry?.calledAtMs || 0}`;
                         const isAck = Boolean(parentQueueState.acknowledgedTokens[token]);
                         hasActiveCall = true;
@@ -9580,7 +9675,7 @@ ${url}`;
                         if (shouldFire) {
                             parentQueueState.notifiedTokens[token] = true;
                             const studioLabel = studioData.operatorName || opName;
-                            fireSingleParentCallAlert(studioLabel, child.nome, opKey);
+                            fireSingleParentCallAlert(studioLabel, child.nome, opKey, queuePos);
                             startParentRepeatAlert(token, studioLabel, child.nome, opKey);
                         }
                     }
@@ -9715,6 +9810,7 @@ ${url}`;
                 }
 
                 // Analisar status do filho em TODOS os 6 estúdios
+                const callLimit = normalizeCallQueueLimit(parentQueueState.callQueueLimit);
                 const studiosInfo = parentQueueState.operators.map((opName, idx) => {
                     const opKey = `op_${idx + 1}`;
                     const studioDoc = parentQueueState.studiosMap[opKey] || {};
@@ -9725,16 +9821,17 @@ ${url}`;
                     const status = getStudentQueueStatus(entry);
                     const queueIdx = summary.inQueue.findIndex(item => item.aluno.id === selectedChild.id);
                     const queuePos = queueIdx >= 0 ? queueIdx + 1 : null;
-                    const token = queuePos === 1 ? `${opKey}__${entry?.queueEnteredAtMs || 0}__${entry?.calledAtMs || 0}` : null;
-                    return { opKey, label, summary, entry, status, queuePos, token };
+                    const isCalled = status === 'NA_FILA' && queuePos !== null && queuePos <= callLimit;
+                    const token = isCalled ? `${opKey}__${entry?.queueEnteredAtMs || 0}__${entry?.calledAtMs || 0}` : null;
+                    return { opKey, label, summary, entry, status, queuePos, isCalled, token };
                 });
 
-                const activeCallStudio = studiosInfo.find(s => s.status === 'NA_FILA' && s.queuePos === 1);
+                const activeCallStudio = studiosInfo.find(s => s.isCalled);
                 const activeShootingStudio = studiosInfo.find(s => s.status === 'EM_FOTOS');
-                const activeWaitingStudio = studiosInfo.find(s => s.status === 'NA_FILA' && s.queuePos > 1);
+                const activeWaitingStudio = studiosInfo.find(s => s.status === 'NA_FILA' && !s.isCalled);
                 const finishedCount = studiosInfo.filter(s => s.status === 'FINALIZADO').length;
 
-                // Se o filho está em um estúdio ativo, seleciona essa aba automaticamente se o usuário não mudou para outro estúdio com atividade
+                // Se o filho está em um estúdio ativo, seleciona essa aba automaticamente se o usuário não mudou para outro estúdio
                 const focusStudio = activeCallStudio || activeShootingStudio || activeWaitingStudio;
                 if (focusStudio && !parentQueueState._userPickedTab) {
                     parentQueueState.activeStudioTab = focusStudio.opKey;
@@ -9746,13 +9843,16 @@ ${url}`;
                     if (activeCallStudio) {
                         const isAck = Boolean(parentQueueState.acknowledgedTokens[activeCallStudio.token]);
                         const safeToken = escapeHtmlSimple(activeCallStudio.token).replace(/'/g, "\\'");
+                        const posBadge = activeCallStudio.queuePos === 1
+                            ? 'Posição #1 (Próximo)'
+                            : `Posição #${activeCallStudio.queuePos} (Chamado à fila)`;
                         heroEl.innerHTML = `
                             <div class="rounded-2xl p-5 sm:p-6 shadow-lg border-2 ${isAck ? 'bg-emerald-600 border-emerald-400' : 'bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 border-amber-300'} text-white space-y-3">
-                                <div class="flex items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-300 text-amber-950 text-xs font-black uppercase tracking-wider ${isAck ? '' : 'animate-bounce'}">
                                         🔔 É A SUA VEZ NA FILA!
                                     </span>
-                                    <span class="text-xs font-bold text-emerald-100">Posição #1 (Próximo)</span>
+                                    <span class="text-xs font-bold text-emerald-100">${posBadge}</span>
                                 </div>
                                 <div>
                                     <h2 class="text-xl sm:text-2xl font-black leading-tight">${escapeHtmlSimple(selectedChild.nome)}</h2>
@@ -9779,15 +9879,18 @@ ${url}`;
                     } else if (activeWaitingStudio) {
                         const ahead = Math.max(0, activeWaitingStudio.queuePos - 1);
                         const estMin = ahead * activeWaitingStudio.summary.avgMin;
+                        const targetCallText = callLimit === 1
+                            ? 'em <strong>1º da fila (Próximo)</strong>'
+                            : `entre os <strong>${callLimit} primeiros da fila</strong>`;
                         heroEl.innerHTML = `
-                            <div class="bg-white rounded-2xl border-2 border-blue-200 shadow-sm p-5 sm:p-6 space-y-3">
+                            <div class="bg-white rounded-2xl border-2 border-blue-300 shadow-sm p-5 sm:p-6 space-y-3">
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-black uppercase">
                                             🪑 Aguarde confortavelmente na sua mesa
                                         </span>
                                         <h2 class="text-xl font-black text-slate-900 mt-2">${escapeHtmlSimple(selectedChild.nome)}</h2>
-                                        <p class="text-xs text-slate-600 mt-0.5">Na fila do <strong>${escapeHtmlSimple(activeWaitingStudio.label)}</strong></p>
+                                        <p class="text-xs text-slate-600 mt-0.5">Aguardando na fila do: <strong class="text-blue-700">${escapeHtmlSimple(activeWaitingStudio.label)}</strong></p>
                                     </div>
                                     <div class="bg-blue-600 text-white rounded-2xl px-4 py-2.5 text-center shadow-sm flex-shrink-0">
                                         <span class="text-[10px] font-bold uppercase block text-blue-100">Posição</span>
@@ -9805,7 +9908,7 @@ ${url}`;
                                     </div>
                                 </div>
                                 <p class="text-[11px] text-slate-500">
-                                    Fique tranquilo na mesa! Avisaremos seu celular automaticamente assim que você passar para <strong>1º da fila (Próximo)</strong>.
+                                    Fique tranquilo na mesa! Avisaremos seu celular automaticamente assim que você entrar ${targetCallText}.
                                 </p>
                             </div>`;
                     } else {
@@ -9819,29 +9922,167 @@ ${url}`;
                                 <p class="text-xs text-slate-600">
                                     ${finishedCount === studiosInfo.length
                                         ? '🎉 Parabéns! Todas as fotos nos estúdios foram finalizadas!'
-                                        : 'Você não está em nenhuma fila no momento. Veja abaixo qual estúdio está mais livre e informe ao assistente para entrar na fila!'}
+                                        : 'Você não está em nenhuma fila no momento. Veja abaixo a fila ao vivo dos estúdios e informe ao assistente para entrar!'}
                                 </p>
                             </div>`;
                     }
                 }
 
-                // Render cards de andamento por estúdio
+                // Render FILA AO VIVO NOS ESTÚDIOS (PRIMEIRO BLOCO + DESTAQUE DA FILA ATUAL DO RESPONSÁVEL)
+                const liveQueueCardEl = document.getElementById('parent-q-live-queue-card');
+                const liveQueueSubEl = document.getElementById('parent-q-live-queue-subtitle');
+                const activeBannerEl = document.getElementById('parent-q-active-queue-banner');
+                const tabsEl = document.getElementById('parent-q-studio-tabs');
+                const detailEl = document.getElementById('parent-q-live-queue-detail');
+
+                const currentStudio = studiosInfo.find(s => s.opKey === parentQueueState.activeStudioTab) || studiosInfo[0];
+                const isViewingFocusStudio = Boolean(focusStudio && currentStudio && currentStudio.opKey === focusStudio.opKey);
+
+                if (liveQueueSubEl) {
+                    liveQueueSubEl.innerText = callLimit === 1
+                        ? 'Chamando 1 pessoa por vez para a fila • Atualiza em tempo real'
+                        : `Chamando até ${callLimit} pessoas por vez para a fila • Atualiza em tempo real`;
+                }
+
+                if (liveQueueCardEl) {
+                    if (isViewingFocusStudio && activeCallStudio) {
+                        liveQueueCardEl.className = 'bg-white rounded-2xl border-2 border-emerald-400 ring-4 ring-emerald-500/15 shadow-md p-4 sm:p-5 space-y-3 transition';
+                    } else if (isViewingFocusStudio) {
+                        liveQueueCardEl.className = 'bg-white rounded-2xl border-2 border-blue-400 ring-4 ring-blue-500/15 shadow-md p-4 sm:p-5 space-y-3 transition';
+                    } else {
+                        liveQueueCardEl.className = 'bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3 transition';
+                    }
+                }
+
+                if (activeBannerEl) {
+                    if (focusStudio) {
+                        activeBannerEl.classList.remove('hidden');
+                        if (isViewingFocusStudio) {
+                            const isCalledNow = Boolean(activeCallStudio && focusStudio.opKey === activeCallStudio.opKey);
+                            const isShootingNow = Boolean(activeShootingStudio && focusStudio.opKey === activeShootingStudio.opKey);
+                            const statusChip = isCalledNow
+                                ? `<span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase">🔔 ${focusStudio.queuePos}º • Chamado!</span>`
+                                : (isShootingNow
+                                    ? '<span class="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase">📸 Em Fotos</span>'
+                                    : `<span class="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase">Posição ${focusStudio.queuePos}º</span>`);
+                            activeBannerEl.className = `rounded-xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 ${isCalledNow ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-blue-50 border-blue-300 text-blue-950'}`;
+                            activeBannerEl.innerHTML = `
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="text-sm flex-shrink-0">📍</span>
+                                    <div class="min-w-0">
+                                        <p class="text-[10px] font-black uppercase tracking-wider ${isCalledNow ? 'text-emerald-700' : 'text-blue-700'}">Sua Fila Atual</p>
+                                        <p class="text-xs sm:text-sm font-black truncate">${escapeHtmlSimple(focusStudio.label)} — ${escapeHtmlSimple(selectedChild.nome)}</p>
+                                    </div>
+                                </div>
+                                ${statusChip}`;
+                        } else {
+                            activeBannerEl.className = 'rounded-xl px-3.5 py-3 bg-amber-50 border-2 border-amber-300 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+                            activeBannerEl.innerHTML = `
+                                <div class="flex items-start gap-2 min-w-0">
+                                    <span class="text-sm flex-shrink-0">⚠️</span>
+                                    <p class="text-xs font-bold leading-snug">
+                                        Você está visualizando <strong>${escapeHtmlSimple(currentStudio?.label || '')}</strong>, mas seu filho está aguardando em <strong>${escapeHtmlSimple(focusStudio.label)}</strong>.
+                                    </p>
+                                </div>
+                                <button type="button" onclick="window.app.focusMyActiveParentStudio('${focusStudio.opKey}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-black transition shadow-2xs whitespace-nowrap flex-shrink-0">
+                                    ↩ Voltar para minha fila (${escapeHtmlSimple(focusStudio.label)})
+                                </button>`;
+                        }
+                    } else {
+                        activeBannerEl.classList.add('hidden');
+                        activeBannerEl.innerHTML = '';
+                    }
+                }
+
+                if (tabsEl) {
+                    tabsEl.innerHTML = studiosInfo.map(s => {
+                        const isActive = s.opKey === parentQueueState.activeStudioTab;
+                        const isMineStudio = Boolean(focusStudio && s.opKey === focusStudio.opKey);
+                        let btnCls = 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+                        if (isMineStudio && isActive) {
+                            btnCls = s.isCalled
+                                ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm ring-2 ring-emerald-400/40'
+                                : 'bg-blue-600 text-white border-blue-700 shadow-sm ring-2 ring-blue-400/40';
+                        } else if (isMineStudio && !isActive) {
+                            btnCls = s.isCalled
+                                ? 'bg-emerald-50 text-emerald-900 border-2 border-emerald-400 hover:bg-emerald-100 shadow-2xs'
+                                : 'bg-blue-50 text-blue-900 border-2 border-blue-400 hover:bg-blue-100 shadow-2xs';
+                        } else if (isActive) {
+                            btnCls = 'bg-slate-900 text-white border-slate-900 shadow-2xs';
+                        }
+                        const mineTag = isMineStudio
+                            ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase ${isActive ? 'bg-white/25 text-white' : (s.isCalled ? 'bg-emerald-600 text-white' : 'bg-blue-600 text-white')}">📍 SUA FILA</span>`
+                            : '';
+                        return `
+                        <button type="button" onclick="window.app.selectParentStudioTab('${s.opKey}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${btnCls}">
+                            ${mineTag}
+                            <span>${escapeHtmlSimple(s.label)}</span>
+                            ${s.summary.inQueue.length > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800'}">${s.summary.inQueue.length}</span>` : ''}
+                        </button>`;
+                    }).join('');
+                }
+
+                if (detailEl && currentStudio) {
+                    const nowShootingHtml = currentStudio.summary.inPhoto.length > 0
+                        ? currentStudio.summary.inPhoto.map(({ aluno, entry }) => {
+                            const isMine = aluno.id === selectedChild.id;
+                            return `
+                            <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${isMine ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-blue-50 border-blue-200 text-blue-950'}">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-black uppercase tracking-wider ${isMine ? 'text-blue-100' : 'text-blue-600'}">📸 Fazendo fotos agora</span>
+                                    <p class="text-sm font-black truncate">${escapeHtmlSimple(aluno.nome)} ${isMine ? '⭐ (SEU FILHO)' : ''}</p>
+                                </div>
+                                <span class="text-[11px] font-bold flex-shrink-0">${escapeHtmlSimple(entry?.startedAt || '')}</span>
+                            </div>`;
+                        }).join('')
+                        : `<div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 text-center">Nenhum aluno fazendo fotos agora neste estúdio.</div>`;
+
+                    const queueOrderHtml = currentStudio.summary.inQueue.length > 0
+                        ? currentStudio.summary.inQueue.map(({ aluno, entry }, idx) => {
+                            const pos = idx + 1;
+                            const isMine = aluno.id === selectedChild.id;
+                            const isCalled = pos <= callLimit;
+                            const callPillText = pos === 1 ? '🔔 Próximo (Na fila)' : '🔔 Chamado à fila';
+                            return `
+                            <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${isMine ? 'bg-blue-50 border-2 border-blue-500 ring-2 ring-blue-500/20 shadow-xs' : (isCalled ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200')}">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black flex-shrink-0 ${isMine ? 'bg-blue-600 text-white' : (isCalled ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700')}">${pos}º</span>
+                                    <div class="min-w-0">
+                                        <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                                            ${escapeHtmlSimple(aluno.nome)}
+                                            ${isMine ? '<span class="ml-1 px-1.5 py-0.5 bg-blue-600 text-white text-[10px] font-black rounded">⭐ VOCÊ ESTÁ AQUI</span>' : ''}
+                                        </p>
+                                        <p class="text-[10px] text-slate-500">Chegou às ${escapeHtmlSimple(entry?.queueEnteredAt || '--:--')}</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${isCalled ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                                    ${isCalled ? callPillText : '🪑 Na mesa'}
+                                </span>
+                            </div>`;
+                        }).join('')
+                        : `<div class="p-4 rounded-xl bg-teal-50/60 border border-teal-200 text-xs text-teal-800 font-semibold text-center">✨ Fila vazia neste estúdio no momento!</div>`;
+
+                    detailEl.innerHTML = nowShootingHtml + queueOrderHtml;
+                }
+
+                // Render cards de resumo dos outros estúdios (ABAIXO da fila ao vivo)
                 const studiosListEl = document.getElementById('parent-q-child-studios-list');
                 if (studiosListEl) {
                     studiosListEl.innerHTML = studiosInfo.map(s => {
+                        const isMineStudio = Boolean(focusStudio && s.opKey === focusStudio.opKey);
                         let pill = '';
                         let cls = 'bg-slate-50 border-slate-200';
                         if (s.status === 'FINALIZADO') {
                             cls = 'bg-emerald-50/70 border-emerald-200';
                             pill = `<span class="text-[10px] font-black text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">✓ Finalizado ${escapeHtmlSimple(s.entry?.finishedAt || s.entry?.at || '')}</span>`;
                         } else if (s.status === 'EM_FOTOS') {
-                            cls = 'bg-blue-50 border-blue-300';
+                            cls = 'bg-blue-50 border-2 border-blue-400 shadow-xs';
                             pill = '<span class="text-[10px] font-black text-white bg-blue-600 px-2 py-0.5 rounded-full">📸 Em Fotos</span>';
                         } else if (s.status === 'NA_FILA') {
-                            cls = s.queuePos === 1 ? 'bg-emerald-50 border-emerald-400' : 'bg-amber-50 border-amber-200';
-                            pill = s.queuePos === 1
-                                ? '<span class="text-[10px] font-black text-white bg-emerald-600 px-2 py-0.5 rounded-full">🔔 #1 Chamado!</span>'
-                                : `<span class="text-[10px] font-black text-amber-900 bg-amber-200 px-2 py-0.5 rounded-full">#${s.queuePos} na fila</span>`;
+                            cls = s.isCalled ? 'bg-emerald-50 border-2 border-emerald-400 shadow-xs' : 'bg-blue-50/80 border-2 border-blue-300 shadow-xs';
+                            pill = s.isCalled
+                                ? `<span class="text-[10px] font-black text-white bg-emerald-600 px-2 py-0.5 rounded-full">🔔 #${s.queuePos} Chamado!</span>`
+                                : `<span class="text-[10px] font-black text-white bg-blue-600 px-2 py-0.5 rounded-full">📍 #${s.queuePos} Sua Fila</span>`;
                         } else {
                             const qLen = s.summary.inQueue.length + s.summary.inPhoto.length;
                             pill = qLen === 0
@@ -9851,70 +10092,11 @@ ${url}`;
                         return `
                         <button type="button" onclick="window.app.selectParentStudioTab('${s.opKey}')" class="text-left p-3 rounded-xl border transition hover:shadow-2xs ${cls}">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-slate-900 truncate">${escapeHtmlSimple(s.label)}</span>
+                                <span class="text-xs font-bold text-slate-900 truncate">${isMineStudio ? '📍 ' : ''}${escapeHtmlSimple(s.label)}</span>
                                 ${pill}
                             </div>
                         </button>`;
                     }).join('');
-                }
-
-                // Render abas dos estúdios + ordem transparente da fila do estúdio selecionado
-                const tabsEl = document.getElementById('parent-q-studio-tabs');
-                const detailEl = document.getElementById('parent-q-live-queue-detail');
-                if (tabsEl) {
-                    tabsEl.innerHTML = studiosInfo.map(s => {
-                        const isActive = s.opKey === parentQueueState.activeStudioTab;
-                        return `
-                        <button type="button" onclick="window.app.selectParentStudioTab('${s.opKey}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${isActive ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
-                            <span>${escapeHtmlSimple(s.label)}</span>
-                            ${s.summary.inQueue.length > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800'}">${s.summary.inQueue.length}</span>` : ''}
-                        </button>`;
-                    }).join('');
-                }
-
-                if (detailEl) {
-                    const currentStudio = studiosInfo.find(s => s.opKey === parentQueueState.activeStudioTab) || studiosInfo[0];
-                    if (currentStudio) {
-                        const nowShootingHtml = currentStudio.summary.inPhoto.length > 0
-                            ? currentStudio.summary.inPhoto.map(({ aluno, entry }) => {
-                                const isMine = aluno.id === selectedChild.id;
-                                return `
-                                <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${isMine ? 'bg-blue-600 text-white border-blue-600' : 'bg-blue-50 border-blue-200 text-blue-950'}">
-                                    <div class="min-w-0">
-                                        <span class="text-[10px] font-black uppercase tracking-wider ${isMine ? 'text-blue-100' : 'text-blue-600'}">📸 Fazendo fotos agora</span>
-                                        <p class="text-sm font-black truncate">${escapeHtmlSimple(aluno.nome)} ${isMine ? '⭐ (SEU FILHO)' : ''}</p>
-                                    </div>
-                                    <span class="text-[11px] font-bold flex-shrink-0">${escapeHtmlSimple(entry?.startedAt || '')}</span>
-                                </div>`;
-                            }).join('')
-                            : `<div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 text-center">Nenhum aluno fazendo fotos agora neste estúdio.</div>`;
-
-                        const queueOrderHtml = currentStudio.summary.inQueue.length > 0
-                            ? currentStudio.summary.inQueue.map(({ aluno, entry }, idx) => {
-                                const pos = idx + 1;
-                                const isMine = aluno.id === selectedChild.id;
-                                const isNext = pos === 1;
-                                return `
-                                <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${isMine ? 'bg-blue-50 border-blue-400 ring-2 ring-blue-500/20' : (isNext ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200')}">
-                                    <div class="flex items-center gap-2.5 min-w-0">
-                                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black flex-shrink-0 ${isMine ? 'bg-blue-600 text-white' : (isNext ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700')}">${pos}º</span>
-                                        <div class="min-w-0">
-                                            <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">
-                                                ${escapeHtmlSimple(aluno.nome)}
-                                                ${isMine ? '<span class="ml-1 px-1.5 py-0.5 bg-blue-600 text-white text-[10px] font-black rounded">⭐ SEU FILHO</span>' : ''}
-                                            </p>
-                                            <p class="text-[10px] text-slate-500">Chegou às ${escapeHtmlSimple(entry?.queueEnteredAt || '--:--')}</p>
-                                        </div>
-                                    </div>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${isNext ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
-                                        ${isNext ? '🔔 Próximo (Na fila)' : '🪑 Na mesa'}
-                                    </span>
-                                </div>`;
-                            }).join('')
-                            : `<div class="p-4 rounded-xl bg-teal-50/60 border border-teal-200 text-xs text-teal-800 font-semibold text-center">✨ Fila vazia neste estúdio no momento!</div>`;
-
-                        detailEl.innerHTML = nowShootingHtml + queueOrderHtml;
-                    }
                 }
 
                 lucide.createIcons();
@@ -10080,6 +10262,15 @@ ${url}`;
                         </div>
                     </div>` : '';
 
+                const activeCallLimit = normalizeCallQueueLimit(activeChk.callQueueLimit);
+                const callLimitButtonsHtml = [1, 2, 3, 4, 5].map(n => {
+                    const isSelected = activeCallLimit === n;
+                    return `<button type="button" onclick="window.app.updatePublicChecklistCallLimit('${activeChk.id}', ${n})" class="px-3.5 py-2 rounded-xl text-xs font-black border transition flex items-center gap-1.5 ${isSelected ? 'bg-amber-500 text-white border-amber-600 shadow-sm ring-2 ring-amber-400/40' : 'bg-white hover:bg-amber-50 text-slate-700 border-slate-200 hover:border-amber-300'}">
+                        <span>${n} ${n === 1 ? 'pessoa' : 'pessoas'}</span>
+                        ${isSelected ? '<span class="text-[10px] bg-white/25 px-1.5 py-0.2 rounded-full">ATIVO</span>' : ''}
+                    </button>`;
+                }).join('');
+
                 activePanel.classList.remove('hidden');
                 activePanel.innerHTML = `
                     <!-- DESTAQUE: MÓDULO DOS PAIS (FILA AO VIVO + NOTIFICAÇÃO + QR CODE MESAS) -->
@@ -10091,7 +10282,7 @@ ${url}`;
                                 </span>
                                 <h3 class="text-lg sm:text-xl font-black">Acompanhamento da Fila nas Mesas</h3>
                                 <p class="text-xs text-blue-100 max-w-xl">
-                                    Envie este link único para os pais ou imprima o QR Code das mesas. Cada responsável escolhe o nome do filho(a), vê sua ordem na fila ao vivo e recebe <strong>notificação no celular</strong> assim que for o próximo!
+                                    Envie este link único para os pais ou imprima o QR Code das mesas. Cada responsável escolhe o nome do filho(a), vê sua ordem na fila ao vivo e recebe <strong>notificação no celular</strong> assim que for chamado!
                                 </p>
                                 <p class="text-[11px] font-mono bg-white/10 px-2.5 py-1 rounded-lg inline-block mt-1 break-all">${escapeHtmlSimple(parentUrl)}</p>
                             </div>
@@ -10109,6 +10300,22 @@ ${url}`;
                                     <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR Code Mesas
                                 </button>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- CONTROLE AO VIVO NO DIA DO EVENTO: QUANTAS PESSOAS CHAMAR PARA A FILA -->
+                    <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 shadow-2xs">
+                        <div class="space-y-1">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-amber-800">
+                                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-amber-600"></i> Controle ao Vivo no Dia do Evento
+                            </span>
+                            <h4 class="text-sm sm:text-base font-black text-slate-900">Quantas pessoas avisar para ir para a fila física?</h4>
+                            <p class="text-xs text-slate-600">
+                                Regra atual: <strong class="text-amber-900">${activeCallLimit === 1 ? 'Avisar apenas o #1 (1 pessoa por vez na fila)' : `Avisar do #1 ao #${activeCallLimit} (${activeCallLimit} pessoas por vez na fila)`}</strong>. Alterar aqui atualiza os 6 estúdios e todos os celulares dos pais na hora!
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                            ${callLimitButtonsHtml}
                         </div>
                     </div>
 
@@ -10157,6 +10364,7 @@ ${url}`;
                     const titulo = document.getElementById('pub-admin-titulo').value.trim();
                     const turmaId = document.getElementById('pub-admin-turma').value || 'ALL';
                     const filtroContrato = document.getElementById('pub-admin-filtro').value || 'ALL';
+                    const callQueueLimit = normalizeCallQueueLimit(document.getElementById('pub-admin-call-limit')?.value || 1);
                     const operators = [1, 2, 3, 4, 5, 6].map(n => {
                         const v = document.getElementById(`pub-admin-op-${n}`)?.value.trim();
                         return v || `Estúdio ${n}`;
@@ -10187,6 +10395,7 @@ ${url}`;
                         turmaId,
                         turmaNome,
                         filtroContrato,
+                        callQueueLimit,
                         operators,
                         alunos: alunosFiltrados,
                         ownerUid: userId,

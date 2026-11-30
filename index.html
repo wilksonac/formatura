@@ -2658,6 +2658,13 @@
                 activeStudioTab: 'op_1',
                 alertsEnabled: false,
                 audioCtx: null,
+                fallbackAudio: null,
+                swReg: null,
+                wakeLock: null,
+                pollTimer: null,
+                repeatAlertTimer: null,
+                repeatAlertCount: 0,
+                activeCallToken: null,
                 notifiedTokens: {},
                 acknowledgedTokens: {}
             };
@@ -8492,13 +8499,20 @@ WhatsApp: (81) 98845-6625`;
                     parentQueueState.alunos = [...loadedData.alunos].sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
                     parentQueueState.activeStudioTab = 'op_1';
 
-                    // Recupera filho já selecionado anteriormente neste celular
+                    // Recupera filho, alertas e confirmações salvos neste celular
                     try {
                         const savedChildId = localStorage.getItem(`formatura_parent_child__${shareId}`);
                         if (savedChildId && parentQueueState.alunos.some(a => a.id === savedChildId)) {
                             parentQueueState.selectedChildId = savedChildId;
                         } else {
                             parentQueueState.selectedChildId = null;
+                        }
+                        const savedAck = localStorage.getItem(`formatura_parent_ack__${shareId}`);
+                        if (savedAck) {
+                            parentQueueState.acknowledgedTokens = JSON.parse(savedAck) || {};
+                        }
+                        if (localStorage.getItem('formatura_parent_alerts_enabled') === '1') {
+                            parentQueueState.alertsEnabled = true;
                         }
                     } catch (e) {
                         parentQueueState.selectedChildId = null;
@@ -8509,30 +8523,15 @@ WhatsApp: (81) 98845-6625`;
                         parentQueueState.alertsEnabled = true;
                     }
 
-                    // Escuta atualizações na lista de alunos/nomes dos estúdios em tempo real
-                    unsubscribeParentDoc = onSnapshot(doc(db, 'public_checklists', shareId), (snap) => {
-                        if (snap.exists()) {
-                            const d = snap.data();
-                            parentQueueState.titulo = d.titulo || parentQueueState.titulo;
-                            parentQueueState.turmaNome = d.turmaNome || parentQueueState.turmaNome;
-                            parentQueueState.operators = normalizePublicOperators(d.operators);
-                            if (Array.isArray(d.alunos)) {
-                                parentQueueState.alunos = [...d.alunos].sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
-                            }
-                            renderParentQueueUI();
-                        }
-                    }, () => {});
+                    // Registra Service Worker (necessário para notificações nativas no Android Chrome)
+                    registerParentServiceWorker();
 
-                    // Escuta em tempo real TODOS os 6 estúdios!
-                    unsubscribeParentOps = onSnapshot(collection(db, 'public_checklists', shareId, 'operadores'), (snap) => {
-                        const map = {};
-                        snap.docs.forEach(d => {
-                            map[d.id] = { id: d.id, ...d.data() };
-                        });
-                        parentQueueState.studiosMap = map;
-                        renderParentQueueUI();
-                        checkAndNotifyParentIfCalled();
-                    }, () => {});
+                    // Conecta listeners em tempo real + polling de segurança + Wake Lock
+                    attachParentQueueListeners(shareId);
+                    startParentQueueSafetyPoll();
+                    if (parentQueueState.alertsEnabled) {
+                        requestParentWakeLock();
+                    }
 
                     renderParentQueueUI();
                 },
@@ -8541,6 +8540,9 @@ WhatsApp: (81) 98845-6625`;
                     document.title = 'Sistema de Controle de Formatura Infantil';
                     if (unsubscribeParentDoc) { unsubscribeParentDoc(); unsubscribeParentDoc = null; }
                     if (unsubscribeParentOps) { unsubscribeParentOps(); unsubscribeParentOps = null; }
+                    stopParentQueueSafetyPoll();
+                    stopParentRepeatAlert();
+                    releaseParentWakeLock();
 
                     const parentView = document.getElementById('parent-queue-view');
                     if (parentView) parentView.classList.add('hidden');
@@ -8565,14 +8567,15 @@ WhatsApp: (81) 98845-6625`;
                     parentQueueState.selectedChildId = alunoId;
                     parentQueueState._userPickedTab = false;
                     parentQueueState.notifiedTokens = {};
-                    parentQueueState.acknowledgedTokens = {};
+                    stopParentRepeatAlert();
                     try {
                         localStorage.setItem(`formatura_parent_child__${parentQueueState.shareId}`, alunoId);
                     } catch (e) {}
-                    // Desbloqueia contexto de áudio no toque do usuário
-                    unlockParentAudioContext();
+                    // Desbloqueia áudio + Wake Lock no toque do usuário
+                    unlockParentAudioContext(true);
+                    if (parentQueueState.alertsEnabled) requestParentWakeLock();
                     renderParentQueueUI();
-                    checkAndNotifyParentIfCalled();
+                    checkAndNotifyParentIfCalled(false);
                 },
                 clearSelectedParentChild: () => {
                     if (parentQueueState.shareId) {
@@ -8582,37 +8585,52 @@ WhatsApp: (81) 98845-6625`;
                     }
                     parentQueueState.selectedChildId = null;
                     parentQueueState.childSearch = '';
+                    stopParentRepeatAlert();
                     document.title = 'Fila das Fotos ao Vivo';
                     const inp = document.getElementById('parent-q-child-search');
                     if (inp) inp.value = '';
                     renderParentQueueUI();
                 },
                 enableParentNotifications: async () => {
-                    unlockParentAudioContext();
+                    unlockParentAudioContext(true);
                     playParentCallChime(true);
                     try {
                         if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
                     } catch (e) {}
 
+                    parentQueueState.alertsEnabled = true;
+                    try {
+                        localStorage.setItem('formatura_parent_alerts_enabled', '1');
+                    } catch (e) {}
+
+                    await registerParentServiceWorker();
+                    requestParentWakeLock();
+
                     if ('Notification' in window) {
                         try {
-                            const perm = await Notification.requestPermission();
-                            parentQueueState.alertsEnabled = true;
+                            const perm = Notification.permission === 'granted'
+                                ? 'granted'
+                                : await Notification.requestPermission();
                             if (perm === 'granted') {
-                                new Notification('✅ Alertas da Fila Ativados!', {
-                                    body: 'Avisaremos você aqui assim que for a sua vez de ir para a fila das fotos.'
-                                });
+                                await sendParentSystemNotification(
+                                    '✅ Alertas da Fila Ativados!',
+                                    'Avisaremos você aqui assim que for a sua vez de ir para a fila das fotos.',
+                                    'fila_test_enabled'
+                                );
                             }
-                        } catch (e) {
-                            parentQueueState.alertsEnabled = true;
-                        }
-                    } else {
-                        parentQueueState.alertsEnabled = true;
+                        } catch (e) {}
                     }
                     renderParentQueueUI();
+                    checkAndNotifyParentIfCalled(true);
                 },
                 acknowledgeParentCall: (token) => {
                     parentQueueState.acknowledgedTokens[token] = true;
+                    try {
+                        if (parentQueueState.shareId) {
+                            localStorage.setItem(`formatura_parent_ack__${parentQueueState.shareId}`, JSON.stringify(parentQueueState.acknowledgedTokens));
+                        }
+                    } catch (e) {}
+                    stopParentRepeatAlert();
                     document.title = 'Fila das Fotos ao Vivo';
                     renderParentQueueUI();
                 },
@@ -9257,49 +9275,295 @@ ${url}`;
                 lucide.createIcons();
             }
 
-            // --- ÁUDIO & NOTIFICAÇÕES DO MÓDULO DOS PAIS ---
-            function unlockParentAudioContext() {
+            // --- ÁUDIO, SERVICE WORKER, WAKE LOCK & RECONEXÃO APÓS BLOQUEIO DE TELA (MÓDULO DOS PAIS) ---
+            async function registerParentServiceWorker() {
+                if (!('serviceWorker' in navigator)) return null;
+                try {
+                    const reg = await navigator.serviceWorker.register('./sw.js');
+                    parentQueueState.swReg = reg;
+                    return reg;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            async function sendParentSystemNotification(title, body, tag) {
+                if (!('Notification' in window) || Notification.permission !== 'granted') return;
+                const opts = {
+                    body,
+                    tag: tag || 'fila_formatura',
+                    renotify: true,
+                    vibrate: [260, 120, 260, 120, 480],
+                    requireInteraction: true,
+                    data: { url: window.location.href }
+                };
+                try {
+                    if ('serviceWorker' in navigator) {
+                        const reg = parentQueueState.swReg || await navigator.serviceWorker.ready;
+                        if (reg && typeof reg.showNotification === 'function') {
+                            await reg.showNotification(title, opts);
+                            return;
+                        }
+                    }
+                } catch (e) {}
+                try {
+                    new Notification(title, { body, tag: opts.tag, renotify: true });
+                } catch (e) {}
+            }
+
+            async function requestParentWakeLock() {
+                try {
+                    if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+                    if (parentQueueState.wakeLock && !parentQueueState.wakeLock.released) return;
+                    parentQueueState.wakeLock = await navigator.wakeLock.request('screen');
+                    parentQueueState.wakeLock.addEventListener('release', () => {
+                        parentQueueState.wakeLock = null;
+                    });
+                } catch (e) {}
+            }
+
+            function releaseParentWakeLock() {
+                try {
+                    if (parentQueueState.wakeLock) {
+                        parentQueueState.wakeLock.release();
+                        parentQueueState.wakeLock = null;
+                    }
+                } catch (e) {}
+            }
+
+            function createChimeWavDataUrl() {
+                // Gera um pequeno áudio WAV de sino (0.5s, 8kHz PCM) em memória para funcionar como backup no celular
+                try {
+                    const sampleRate = 8000;
+                    const duration = 0.55;
+                    const numSamples = Math.floor(sampleRate * duration);
+                    const buffer = new ArrayBuffer(44 + numSamples * 2);
+                    const view = new DataView(buffer);
+                    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+                    writeStr(0, 'RIFF');
+                    view.setUint32(4, 36 + numSamples * 2, true);
+                    writeStr(8, 'WAVE');
+                    writeStr(12, 'fmt ');
+                    view.setUint32(16, 16, true);
+                    view.setUint16(20, 1, true);
+                    view.setUint16(22, 1, true);
+                    view.setUint32(24, sampleRate, true);
+                    view.setUint32(28, sampleRate * 2, true);
+                    view.setUint16(32, 2, true);
+                    view.setUint16(34, 16, true);
+                    writeStr(36, 'data');
+                    view.setUint32(40, numSamples * 2, true);
+                    for (let i = 0; i < numSamples; i++) {
+                        const t = i / sampleRate;
+                        const freq = t < 0.18 ? 659.25 : (t < 0.36 ? 783.99 : 1046.5);
+                        const env = Math.max(0, 1 - (t / duration)) * 0.45;
+                        const sample = Math.sin(2 * Math.PI * freq * t) * env;
+                        view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+                    }
+                    const bytes = new Uint8Array(buffer);
+                    let bin = '';
+                    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                    return 'data:audio/wav;base64,' + btoa(bin);
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function unlockParentAudioContext(fromUserGesture = false) {
                 try {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioCtx) return;
-                    if (!parentQueueState.audioCtx) {
-                        parentQueueState.audioCtx = new AudioCtx();
+                    if (AudioCtx) {
+                        // Em celulares (especialmente iOS/Android após bloquear tela), o contexto pode ficar "interrupted" ou "closed"
+                        if (!parentQueueState.audioCtx || parentQueueState.audioCtx.state === 'closed' || parentQueueState.audioCtx.state === 'interrupted') {
+                            try { if (parentQueueState.audioCtx) parentQueueState.audioCtx.close(); } catch (e) {}
+                            parentQueueState.audioCtx = new AudioCtx();
+                        }
+                        if (parentQueueState.audioCtx.state === 'suspended') {
+                            parentQueueState.audioCtx.resume().catch(() => {});
+                        }
                     }
-                    if (parentQueueState.audioCtx.state === 'suspended') {
-                        parentQueueState.audioCtx.resume();
+                    // Prepara e desbloqueia também o <audio> WAV de backup no gesto do usuário
+                    if (!parentQueueState.fallbackAudio) {
+                        const wavUrl = createChimeWavDataUrl();
+                        if (wavUrl) {
+                            const aud = new Audio(wavUrl);
+                            aud.preload = 'auto';
+                            parentQueueState.fallbackAudio = aud;
+                        }
+                    }
+                    if (fromUserGesture && parentQueueState.fallbackAudio) {
+                        const aud = parentQueueState.fallbackAudio;
+                        const prevVol = aud.volume;
+                        aud.volume = 0.001;
+                        aud.play().then(() => {
+                            aud.pause();
+                            aud.currentTime = 0;
+                            aud.volume = prevVol || 1;
+                        }).catch(() => {
+                            aud.volume = prevVol || 1;
+                        });
                     }
                 } catch (e) {}
             }
 
             function playParentCallChime(gentle = false) {
+                let playedViaWebAudio = false;
                 try {
-                    unlockParentAudioContext();
+                    unlockParentAudioContext(false);
                     const ctx = parentQueueState.audioCtx;
-                    if (!ctx) return;
-                    const now = ctx.currentTime;
-                    const notes = gentle ? [523.25, 659.25] : [523.25, 659.25, 783.99, 1046.5];
-                    notes.forEach((freq, idx) => {
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-                        gain.gain.setValueAtTime(0.001, now + idx * 0.16);
-                        gain.gain.exponentialRampToValueAtTime(gentle ? 0.15 : 0.28, now + idx * 0.16 + 0.03);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.42);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now + idx * 0.16);
-                        osc.stop(now + idx * 0.16 + 0.45);
+                    if (ctx) {
+                        const triggerNotes = () => {
+                            const now = ctx.currentTime;
+                            const notes = gentle ? [523.25, 659.25] : [523.25, 659.25, 783.99, 1046.5];
+                            notes.forEach((freq, idx) => {
+                                const osc = ctx.createOscillator();
+                                const gain = ctx.createGain();
+                                osc.type = 'triangle';
+                                osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+                                gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+                                gain.gain.exponentialRampToValueAtTime(gentle ? 0.16 : 0.30, now + idx * 0.16 + 0.03);
+                                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.42);
+                                osc.connect(gain);
+                                gain.connect(ctx.destination);
+                                osc.start(now + idx * 0.16);
+                                osc.stop(now + idx * 0.16 + 0.45);
+                            });
+                        };
+                        if (ctx.state === 'running') {
+                            triggerNotes();
+                            playedViaWebAudio = true;
+                        } else if (ctx.state === 'suspended') {
+                            ctx.resume().then(() => {
+                                if (ctx.state === 'running') triggerNotes();
+                            }).catch(() => {});
+                        }
+                    }
+                } catch (e) {}
+
+                // Backup via elemento <audio> WAV caso o AudioContext tenha sido suspenso após bloqueio de tela
+                if (!playedViaWebAudio && parentQueueState.fallbackAudio) {
+                    try {
+                        parentQueueState.fallbackAudio.volume = gentle ? 0.4 : 1.0;
+                        parentQueueState.fallbackAudio.currentTime = 0;
+                        parentQueueState.fallbackAudio.play().catch(() => {});
+                    } catch (e) {}
+                }
+            }
+
+            function attachParentQueueListeners(shareId) {
+                if (!shareId) return;
+                if (unsubscribeParentDoc) { unsubscribeParentDoc(); unsubscribeParentDoc = null; }
+                if (unsubscribeParentOps) { unsubscribeParentOps(); unsubscribeParentOps = null; }
+
+                unsubscribeParentDoc = onSnapshot(doc(db, 'public_checklists', shareId), (snap) => {
+                    if (snap.exists()) {
+                        const d = snap.data();
+                        parentQueueState.titulo = d.titulo || parentQueueState.titulo;
+                        parentQueueState.turmaNome = d.turmaNome || parentQueueState.turmaNome;
+                        parentQueueState.operators = normalizePublicOperators(d.operators);
+                        if (Array.isArray(d.alunos)) {
+                            parentQueueState.alunos = [...d.alunos].sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+                        }
+                        renderParentQueueUI();
+                    }
+                }, () => {});
+
+                unsubscribeParentOps = onSnapshot(collection(db, 'public_checklists', shareId, 'operadores'), (snap) => {
+                    const map = {};
+                    snap.docs.forEach(d => {
+                        map[d.id] = { id: d.id, ...d.data() };
                     });
+                    parentQueueState.studiosMap = map;
+                    renderParentQueueUI();
+                    checkAndNotifyParentIfCalled(false);
+                }, () => {});
+            }
+
+            async function forceRefreshParentStudios(forceReAlertOnWake = false) {
+                if (!isParentQueueMode || !parentQueueState.shareId) return;
+                try {
+                    const snap = await getDocs(collection(db, 'public_checklists', parentQueueState.shareId, 'operadores'));
+                    const map = {};
+                    snap.docs.forEach(d => {
+                        map[d.id] = { id: d.id, ...d.data() };
+                    });
+                    parentQueueState.studiosMap = map;
+                    renderParentQueueUI();
+                    checkAndNotifyParentIfCalled(forceReAlertOnWake);
                 } catch (e) {}
             }
 
-            function checkAndNotifyParentIfCalled() {
+            function startParentQueueSafetyPoll() {
+                stopParentQueueSafetyPoll();
+                parentQueueState.pollTimer = setInterval(() => {
+                    if (isParentQueueMode && document.visibilityState === 'visible') {
+                        forceRefreshParentStudios(false);
+                    }
+                }, 8000);
+            }
+
+            function stopParentQueueSafetyPoll() {
+                if (parentQueueState.pollTimer) {
+                    clearInterval(parentQueueState.pollTimer);
+                    parentQueueState.pollTimer = null;
+                }
+            }
+
+            function startParentRepeatAlert(token, studioLabel, childName, opKey) {
+                stopParentRepeatAlert();
+                parentQueueState.activeCallToken = token;
+                parentQueueState.repeatAlertCount = 0;
+                parentQueueState.repeatAlertTimer = setInterval(() => {
+                    if (!isParentQueueMode || parentQueueState.acknowledgedTokens[token] || parentQueueState.activeCallToken !== token) {
+                        stopParentRepeatAlert();
+                        return;
+                    }
+                    parentQueueState.repeatAlertCount += 1;
+                    if (parentQueueState.repeatAlertCount > 4) {
+                        stopParentRepeatAlert();
+                        return;
+                    }
+                    playParentCallChime(false);
+                    try {
+                        if (navigator.vibrate) navigator.vibrate([220, 100, 220, 100, 360]);
+                    } catch (e) {}
+                    sendParentSystemNotification(
+                        `🔔 Lembrete: sua vez na fila! (${studioLabel})`,
+                        `${childName} está sendo aguardado na fila do ${studioLabel}.`,
+                        `fila_${parentQueueState.shareId}_${opKey}`
+                    );
+                }, 12000);
+            }
+
+            function stopParentRepeatAlert() {
+                if (parentQueueState.repeatAlertTimer) {
+                    clearInterval(parentQueueState.repeatAlertTimer);
+                    parentQueueState.repeatAlertTimer = null;
+                }
+                parentQueueState.activeCallToken = null;
+                parentQueueState.repeatAlertCount = 0;
+            }
+
+            function fireSingleParentCallAlert(studioLabel, childName, opKey) {
+                playParentCallChime(false);
+                try {
+                    if (navigator.vibrate) navigator.vibrate([260, 120, 260, 120, 480]);
+                } catch (e) {}
+                sendParentSystemNotification(
+                    `🔔 Sua vez na fila! (${studioLabel})`,
+                    `${childName} é o próximo a ser atendido! Dirija-se agora à fila do ${studioLabel}.`,
+                    `fila_${parentQueueState.shareId}_${opKey}`
+                );
+            }
+
+            function checkAndNotifyParentIfCalled(forceReAlertIfUnacknowledged = false) {
                 if (!isParentQueueMode || !parentQueueState.selectedChildId) return;
                 const child = parentQueueState.alunos.find(a => a.id === parentQueueState.selectedChildId);
                 if (!child) return;
 
                 let hasActiveCall = false;
+                let activeUnackToken = null;
+
                 parentQueueState.operators.forEach((opName, idx) => {
                     const opKey = `op_${idx + 1}`;
                     const studioData = parentQueueState.studiosMap[opKey];
@@ -9308,28 +9572,64 @@ ${url}`;
                     if (summary.inQueue.length > 0 && summary.inQueue[0].aluno.id === child.id) {
                         const entry = summary.inQueue[0].entry;
                         const token = `${opKey}__${entry?.queueEnteredAtMs || 0}__${entry?.calledAtMs || 0}`;
+                        const isAck = Boolean(parentQueueState.acknowledgedTokens[token]);
                         hasActiveCall = true;
-                        if (!parentQueueState.notifiedTokens[token]) {
+                        if (!isAck) activeUnackToken = token;
+
+                        const shouldFire = !isAck && (!parentQueueState.notifiedTokens[token] || forceReAlertIfUnacknowledged);
+                        if (shouldFire) {
                             parentQueueState.notifiedTokens[token] = true;
                             const studioLabel = studioData.operatorName || opName;
-                            playParentCallChime(false);
-                            try {
-                                if (navigator.vibrate) navigator.vibrate([260, 120, 260, 120, 480]);
-                            } catch (e) {}
-                            if ('Notification' in window && Notification.permission === 'granted') {
-                                try {
-                                    new Notification(`🔔 Sua vez na fila! (${studioLabel})`, {
-                                        body: `${child.nome} é o próximo a ser atendido! Dirija-se agora à fila do ${studioLabel}.`,
-                                        tag: `fila_${parentQueueState.shareId}_${opKey}`,
-                                        renotify: true
-                                    });
-                                } catch (e) {}
-                            }
+                            fireSingleParentCallAlert(studioLabel, child.nome, opKey);
+                            startParentRepeatAlert(token, studioLabel, child.nome, opKey);
                         }
                     }
                 });
 
+                if (!activeUnackToken) {
+                    stopParentRepeatAlert();
+                }
+
                 document.title = hasActiveCall ? '🔔 SUA VEZ NA FILA! - Formatura Pro' : 'Fila das Fotos ao Vivo';
+            }
+
+            // Reconexão automática + recuperação de áudio/WakeLock quando o celular desbloqueia a tela
+            let _lastParentWakeMs = 0;
+            function handleParentAppWakeup() {
+                if (!isParentQueueMode || !parentQueueState.shareId) return;
+                if (document.visibilityState !== 'visible') return;
+                const now = Date.now();
+                if (now - _lastParentWakeMs < 1500) return;
+                _lastParentWakeMs = now;
+
+                unlockParentAudioContext(false);
+                if (parentQueueState.alertsEnabled) {
+                    requestParentWakeLock();
+                }
+                // Reconecta o listener em tempo real (caso o SO do celular tenha encerrado o WebSocket em standby)
+                attachParentQueueListeners(parentQueueState.shareId);
+                // Busca imediatamente a posição atual e dispara alerta se já for o #1 ainda não confirmado
+                forceRefreshParentStudios(true);
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    handleParentAppWakeup();
+                }
+            });
+            window.addEventListener('pageshow', () => handleParentAppWakeup());
+            window.addEventListener('focus', () => handleParentAppWakeup());
+            window.addEventListener('online', () => handleParentAppWakeup());
+
+            // Qualquer toque na tela dos pais após desbloquear reativa imediatamente o áudio suspenso pelo celular
+            const _parentViewEl = document.getElementById('parent-queue-view');
+            if (_parentViewEl) {
+                _parentViewEl.addEventListener('pointerdown', () => {
+                    if (isParentQueueMode) {
+                        unlockParentAudioContext(true);
+                        if (parentQueueState.alertsEnabled) requestParentWakeLock();
+                    }
+                }, { passive: true });
             }
 
             function renderParentQueueUI() {

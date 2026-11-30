@@ -2772,6 +2772,16 @@
                 if (n > 10) return 10;
                 return n;
             }
+            function resolveStudentContactPhone(a) {
+                if (!a) return '';
+                const direct = a.contato || a.telefone || a.whatsapp || '';
+                if (String(direct).replace(/\D/g, '').length >= 8) return String(direct).trim();
+                const ctr = (dbState.contratosGerados || []).find(c =>
+                    (c.alunoId && c.alunoId === a.id) ||
+                    (c.alunoNome && a.nome && c.alunoNome.trim().toLowerCase() === a.nome.trim().toLowerCase())
+                );
+                return String(ctr?.telefone || ctr?.contato || '').trim();
+            }
             let publicChecklistState = {
                 shareId: null,
                 titulo: 'Controle do Estúdio',
@@ -8561,17 +8571,33 @@ WhatsApp: (81) 98845-6625`;
 ${respLine}
 Chegou a vez de *${aluno.nome}* ir agora para a fila do *${studioLabel}*${posText}.
 
-Estamos aguardando vocês no estúdio! 😊`;
+Estamos aguardando vocês no estúdio! 😊
+_Equipe Wilkson Fotografias_`;
 
-                    // Normaliza telefone brasileiro (adiciona DDI 55 se tiver 10 ou 11 dígitos)
-                    const rawDigits = String(aluno.contato || '').replace(/\D/g, '');
-                    let waPhone = '';
-                    if (rawDigits.length >= 10 && rawDigits.length <= 11) {
-                        waPhone = `55${rawDigits}`;
-                    } else if (rawDigits.length >= 12 && rawDigits.startsWith('55')) {
-                        waPhone = rawDigits;
-                    } else if (rawDigits.length >= 12) {
-                        waPhone = rawDigits;
+                    const normalizeWaPhone = (raw) => {
+                        let digits = String(raw || '').replace(/\D/g, '').replace(/^0+/, '');
+                        if (digits.length >= 10 && digits.length <= 11) return `55${digits}`;
+                        if (digits.length >= 12) return digits;
+                        return '';
+                    };
+
+                    let waPhone = normalizeWaPhone(aluno.contato || aluno.telefone || aluno.whatsapp);
+
+                    // Se não houver telefone salvo nesta sessão, pergunta o número com DDD (evita cair na tela "Enviar para..." do iPhone)
+                    if (!waPhone) {
+                        const typed = prompt(
+                            `Nenhum telefone encontrado para "${aluno.nome}" nesta sessão.\n\n` +
+                            `Digite o WhatsApp com DDD (ex: 99988887777) para abrir direto na conversa:\n` +
+                            `(Dica: clique em "Sincronizar Alunos" no painel admin para puxar todos os telefones cadastrados.)`,
+                            aluno.contato || ''
+                        );
+                        if (!typed) return;
+                        waPhone = normalizeWaPhone(typed);
+                        if (!waPhone) {
+                            alert('Número inválido. Informe o DDD + número (ex: 99988887777).');
+                            return;
+                        }
+                        aluno.contato = typed.trim();
                     }
 
                     // Registra horário do aviso via WhatsApp no status do aluno
@@ -8584,9 +8610,8 @@ Estamos aguardando vocês no estúdio! 😊`;
                         renderPublicChecklistUI();
                     }
 
-                    const waUrl = waPhone
-                        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
-                        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+                    // api.whatsapp.com/send?phone=... abre direto na conversa no iPhone (Safari) e Android sem exigir contato salvo
+                    const waUrl = `https://api.whatsapp.com/send?phone=${waPhone}&text=${encodeURIComponent(msg)}`;
                     window.open(waUrl, '_blank');
                 },
                 resetStudentQueueStatus: (alunoId) => {
@@ -9163,7 +9188,7 @@ _Wilkson Fotografias_`;
                             id: a.id,
                             nome: a.nome || '',
                             pai: a.pai || '',
-                            contato: a.contato || '',
+                            contato: resolveStudentContactPhone(a),
                             turmaNome: getNomeTurma(a.turmaId),
                             temContrato: hasContract(a)
                         }));
@@ -11148,7 +11173,7 @@ ${url}`;
                             id: a.id,
                             nome: a.nome || '',
                             pai: a.pai || '',
-                            contato: a.contato || '',
+                            contato: resolveStudentContactPhone(a),
                             turmaNome: getNomeTurma(a.turmaId),
                             temContrato: hasContract(a)
                         }));

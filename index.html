@@ -190,6 +190,14 @@
                 padding: 0.45rem !important;
             }
         }
+
+        /* Garante isolamento total entre tela Admin, Estúdios e Módulo dos Pais em qualquer resolução */
+        #app-container.hidden,
+        #login-overlay.hidden,
+        #public-checklist-view.hidden,
+        #parent-queue-view.hidden {
+            display: none !important;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-800">
@@ -449,9 +457,6 @@
                 <div class="flex items-center gap-1.5 flex-shrink-0">
                     <button type="button" id="parent-q-change-child-btn" onclick="window.app.clearSelectedParentChild()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 transition">
                         <i data-lucide="repeat" class="w-3.5 h-3.5"></i> Trocar Filho
-                    </button>
-                    <button type="button" onclick="window.app.exitParentQueueMode()" title="Voltar à Tela Inicial" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition">
-                        <i data-lucide="home" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
@@ -1230,7 +1235,7 @@
     </div>
 
     <!-- MAIN APP CONTAINER -->
-    <div id="app-container" class="hidden h-screen w-full flex-col md:flex-row md:flex overflow-hidden relative">
+    <div id="app-container" class="hidden h-screen w-full flex-col md:flex-row overflow-hidden relative">
         
         <!-- BACKDROP PARA SIDEBAR NO CELULAR -->
         <div id="sidebar-backdrop" onclick="window.app.toggleMobileMenu(false)" class="fixed inset-0 bg-black/60 z-40 hidden md:hidden transition-opacity"></div>
@@ -2606,8 +2611,19 @@
                 return { inPhoto, inQueue, finished, avgMin };
             }
 
-            let isPublicChecklistMode = false;
-            let isParentQueueMode = false;
+            const _bootParams = new URLSearchParams(window.location.search);
+            let isParentQueueMode = Boolean(_bootParams.get('fila'));
+            let isPublicChecklistMode = !isParentQueueMode && Boolean(_bootParams.get('checklist') || (window.location.hash && window.location.hash.includes('d=')));
+            if (isParentQueueMode || isPublicChecklistMode) {
+                const _bootLogin = document.getElementById('login-overlay');
+                const _bootApp = document.getElementById('app-container');
+                if (_bootLogin) _bootLogin.classList.add('hidden');
+                if (_bootApp) {
+                    _bootApp.classList.add('hidden');
+                    _bootApp.classList.remove('flex');
+                    _bootApp.style.display = 'none';
+                }
+            }
             let loginPublicTabMode = 'checklist'; // 'checklist' | 'fila'
             let adminSelectedPublicChecklistId = null;
             let unsubscribePublicDoc = null;
@@ -2885,24 +2901,35 @@
                 const loginOverlay = document.getElementById('login-overlay');
                 const appContainer = document.getElementById('app-container');
 
+                // Isolamento total: no modo dos Pais ou Estúdios, o Dashboard/Admin NUNCA pode ser exibido
+                if (isParentQueueMode || isPublicChecklistMode) {
+                    if (loginOverlay) loginOverlay.classList.add('hidden');
+                    if (appContainer) {
+                        appContainer.classList.add('hidden');
+                        appContainer.classList.remove('flex');
+                        appContainer.style.display = 'none';
+                    }
+                    if (user) userId = user.uid;
+                    else userId = null;
+                    return;
+                }
+
                 if (user) {
                     userId = user.uid;
-                    if (!isPublicChecklistMode && !isParentQueueMode) {
-                        loginOverlay.classList.add('hidden');
-                        appContainer.classList.remove('hidden');
-                        appContainer.classList.add('flex');
-                    }
+                    loginOverlay.classList.add('hidden');
+                    appContainer.style.display = '';
+                    appContainer.classList.remove('hidden');
+                    appContainer.classList.add('flex');
                     document.getElementById('auth-status').innerText = user.email;
                     
                     await ensureDefaultDataExists();
                     setupRealtimeListeners();
                 } else {
                     userId = null;
-                    if (!isPublicChecklistMode && !isParentQueueMode) {
-                        loginOverlay.classList.remove('hidden');
-                        appContainer.classList.add('hidden');
-                        appContainer.classList.remove('flex');
-                    }
+                    loginOverlay.classList.remove('hidden');
+                    appContainer.classList.add('hidden');
+                    appContainer.classList.remove('flex');
+                    appContainer.style.display = 'none';
                     document.getElementById('auth-status').innerText = "Desconectado";
                     unsubscribeListeners.forEach(unsub => unsub());
                     unsubscribeListeners = [];
@@ -7848,7 +7875,7 @@ WhatsApp: (81) 98845-6625`;
                     const pubView = document.getElementById('public-checklist-view');
                     const parentView = document.getElementById('parent-queue-view');
                     if (loginOverlay) loginOverlay.classList.add('hidden');
-                    if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); }
+                    if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); appContainer.style.display = 'none'; }
                     if (parentView) parentView.classList.add('hidden');
                     if (pubView) pubView.classList.remove('hidden');
 
@@ -8035,10 +8062,17 @@ WhatsApp: (81) 98845-6625`;
                     const appContainer = document.getElementById('app-container');
                     if (userId) {
                         if (loginOverlay) loginOverlay.classList.add('hidden');
-                        if (appContainer) { appContainer.classList.remove('hidden'); appContainer.classList.add('flex'); }
+                        if (appContainer) {
+                            appContainer.style.display = '';
+                            appContainer.classList.remove('hidden');
+                            appContainer.classList.add('flex');
+                        }
+                        if (unsubscribeListeners.length === 0) {
+                            ensureDefaultDataExists().then(() => setupRealtimeListeners());
+                        }
                     } else {
                         if (loginOverlay) loginOverlay.classList.remove('hidden');
-                        if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); }
+                        if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); appContainer.style.display = 'none'; }
                         window.app.switchLoginTab('admin');
                     }
                     lucide.createIcons();
@@ -8389,7 +8423,7 @@ WhatsApp: (81) 98845-6625`;
                     const pubView = document.getElementById('public-checklist-view');
                     const parentView = document.getElementById('parent-queue-view');
                     if (loginOverlay) loginOverlay.classList.add('hidden');
-                    if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); }
+                    if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); appContainer.style.display = 'none'; }
                     if (pubView) pubView.classList.add('hidden');
                     if (parentView) parentView.classList.remove('hidden');
 
@@ -8517,14 +8551,9 @@ WhatsApp: (81) 98845-6625`;
 
                     const loginOverlay = document.getElementById('login-overlay');
                     const appContainer = document.getElementById('app-container');
-                    if (userId) {
-                        if (loginOverlay) loginOverlay.classList.add('hidden');
-                        if (appContainer) { appContainer.classList.remove('hidden'); appContainer.classList.add('flex'); }
-                    } else {
-                        if (loginOverlay) loginOverlay.classList.remove('hidden');
-                        if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); }
-                        window.app.switchLoginTab('fila');
-                    }
+                    if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); appContainer.style.display = 'none'; }
+                    if (loginOverlay) loginOverlay.classList.remove('hidden');
+                    window.app.switchLoginTab('fila');
                     lucide.createIcons();
                 },
                 filterParentChildList: (val) => {

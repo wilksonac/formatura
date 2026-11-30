@@ -537,6 +537,108 @@
         </main>
     </div>
 
+    <!-- DASHBOARD DA ESCOLA / DIREÇÃO (SOMENTE LEITURA • SEM LOGIN • TEMPO REAL) -->
+    <div id="school-dashboard-view" class="hidden min-h-screen bg-slate-100 flex flex-col">
+        <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md border-b border-slate-800">
+            <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm flex-shrink-0">
+                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-black uppercase tracking-wider">Painel da Direção</span>
+                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Ao vivo • Somente leitura
+                            </span>
+                        </div>
+                        <h1 id="school-dash-title" class="text-base sm:text-lg font-black text-white truncate mt-0.5">Acompanhamento das Fotos</h1>
+                        <p id="school-dash-subtitle" class="text-xs text-slate-400 truncate">Carregando dados em tempo real...</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-300">
+                    <span id="school-dash-updated" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold">Atualizando...</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-6xl w-full mx-auto px-4 py-5 space-y-5 flex-1 pb-12">
+            <!-- Mensagem de erro/carregamento -->
+            <div id="school-dash-status-msg" class="hidden"></div>
+
+            <!-- Conteúdo Principal do Dashboard da Escola -->
+            <div id="school-dash-content" class="space-y-5">
+                <!-- Progresso Geral + KPIs -->
+                <div id="school-dash-hero"></div>
+                <div id="school-dash-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+                <!-- Progresso por Turma (aparece quando há mais de 1 turma) -->
+                <div id="school-dash-turmas-card" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-black uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                            <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i> Progresso por Turma
+                        </h2>
+                    </div>
+                    <div id="school-dash-turmas-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- Andamento dos 6 Estúdios ao Vivo -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+                                <i data-lucide="camera" class="w-4 h-4 text-teal-600"></i> Andamento dos Estúdios ao Vivo
+                            </h2>
+                            <p id="school-dash-call-rule" class="text-xs text-slate-500">Status em tempo real de cada cenário fotográfico</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Tempo Real
+                        </span>
+                    </div>
+                    <div id="school-dash-studios-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+                </div>
+
+                <!-- Matriz de Acompanhamento por Aluno -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+                                <i data-lucide="users" class="w-4 h-4 text-blue-600"></i> Acompanhamento Geral por Aluno
+                            </h2>
+                            <p class="text-xs text-slate-500">Veja em quais estúdios cada formando já concluiu, está fotografando ou aguardando</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="school-dash-turma-filter" onchange="window.app.setSchoolDashTurmaFilter(this.value)" class="hidden px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="ALL">Todas as Turmas</option>
+                            </select>
+                            <div class="relative flex-1 sm:flex-none">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="school-dash-search" oninput="window.app.setSchoolDashSearch(this.value)" placeholder="Buscar aluno ou responsável..." class="w-full sm:w-60 pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="school-dash-filter-pills" class="flex flex-wrap gap-1.5"></div>
+
+                    <!-- Legenda -->
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70">
+                        <span class="font-bold text-slate-700">Legenda:</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-4 h-4 rounded bg-emerald-500 text-white text-[9px] font-black inline-flex items-center justify-center">✓</span> Finalizado</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-4 h-4 rounded bg-blue-600 text-white text-[9px] font-black inline-flex items-center justify-center">📸</span> Em Fotos</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-4 h-4 rounded bg-amber-400 text-amber-950 text-[9px] font-black inline-flex items-center justify-center">⏳</span> Na Fila</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-4 h-4 rounded bg-slate-200 text-slate-500 text-[9px] font-black inline-flex items-center justify-center">—</span> Pendente</span>
+                    </div>
+
+                    <div id="school-dash-students-list" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <footer class="text-center text-[11px] text-slate-400 pt-2">
+                WILKSON FOTOGRAFIAS • Painel de Acompanhamento da Direção Escolar (Somente Leitura)
+            </footer>
+        </main>
+    </div>
+
     <!-- MODAL ADMIN: DETALHES DAS MARCAÇÕES DE UM OPERADOR DO CHECKLIST SEM LOGIN -->
     <div id="pub-operator-detail-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]">
@@ -2624,8 +2726,9 @@
 
             const _bootParams = new URLSearchParams(window.location.search);
             let isParentQueueMode = Boolean(_bootParams.get('fila'));
-            let isPublicChecklistMode = !isParentQueueMode && Boolean(_bootParams.get('checklist') || (window.location.hash && window.location.hash.includes('d=')));
-            if (isParentQueueMode || isPublicChecklistMode) {
+            let isSchoolDashboardMode = !isParentQueueMode && Boolean(_bootParams.get('escola'));
+            let isPublicChecklistMode = !isParentQueueMode && !isSchoolDashboardMode && Boolean(_bootParams.get('checklist') || (window.location.hash && window.location.hash.includes('d=')));
+            if (isParentQueueMode || isSchoolDashboardMode || isPublicChecklistMode) {
                 const _bootLogin = document.getElementById('login-overlay');
                 const _bootApp = document.getElementById('app-container');
                 if (_bootLogin) _bootLogin.classList.add('hidden');
@@ -2643,6 +2746,21 @@
             let unsubscribeAdminPublicOps = null;
             let unsubscribeParentDoc = null;
             let unsubscribeParentOps = null;
+            let unsubscribeSchoolDoc = null;
+            let unsubscribeSchoolOps = null;
+            let schoolDashboardState = {
+                shareId: null,
+                titulo: 'Painel da Escola',
+                turmaNome: '',
+                alunos: [],
+                operators: [...DEFAULT_PUBLIC_OPERATORS],
+                callQueueLimit: 1,
+                studiosMap: {},
+                search: '',
+                filter: 'ALL', // 'ALL' | 'DONE' | 'IN_PROGRESS' | 'NOT_STARTED'
+                turmaFilter: 'ALL',
+                lastUpdatedAt: null
+            };
             let adminPublicOperatorsMap = {}; // { op_1: { operatorName, checks, totalMarcados, updatedAt }, ... }
             function normalizeCallQueueLimit(val) {
                 const n = parseInt(val, 10);
@@ -2955,8 +3073,8 @@
                 const loginOverlay = document.getElementById('login-overlay');
                 const appContainer = document.getElementById('app-container');
 
-                // Isolamento total: no modo dos Pais ou Estúdios, o Dashboard/Admin NUNCA pode ser exibido
-                if (isParentQueueMode || isPublicChecklistMode) {
+                // Isolamento total: no modo dos Pais, Escola ou Estúdios, o Dashboard/Admin NUNCA pode ser exibido
+                if (isParentQueueMode || isSchoolDashboardMode || isPublicChecklistMode) {
                     if (loginOverlay) loginOverlay.classList.add('hidden');
                     if (appContainer) {
                         appContainer.classList.add('hidden');
@@ -8809,6 +8927,139 @@ _Wilkson Fotografias_`;
                     parentQueueState.activeStudioTab = opKey;
                     renderParentQueueUI();
                 },
+                // --- DASHBOARD DA ESCOLA / DIREÇÃO (SOMENTE LEITURA • TEMPO REAL) ---
+                enterSchoolDashboardMode: async ({ shareId = null } = {}) => {
+                    isSchoolDashboardMode = true;
+                    isParentQueueMode = false;
+                    isPublicChecklistMode = false;
+
+                    if (unsubscribePublicDoc) { unsubscribePublicDoc(); unsubscribePublicDoc = null; }
+                    if (unsubscribePublicOp) { unsubscribePublicOp(); unsubscribePublicOp = null; }
+                    if (unsubscribePublicAllOps) { unsubscribePublicAllOps(); unsubscribePublicAllOps = null; }
+                    if (unsubscribeParentDoc) { unsubscribeParentDoc(); unsubscribeParentDoc = null; }
+                    if (unsubscribeParentOps) { unsubscribeParentOps(); unsubscribeParentOps = null; }
+                    if (unsubscribeSchoolDoc) { unsubscribeSchoolDoc(); unsubscribeSchoolDoc = null; }
+                    if (unsubscribeSchoolOps) { unsubscribeSchoolOps(); unsubscribeSchoolOps = null; }
+
+                    const loginOverlay = document.getElementById('login-overlay');
+                    const appContainer = document.getElementById('app-container');
+                    const pubView = document.getElementById('public-checklist-view');
+                    const parentView = document.getElementById('parent-queue-view');
+                    const schoolView = document.getElementById('school-dashboard-view');
+                    if (loginOverlay) loginOverlay.classList.add('hidden');
+                    if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); appContainer.style.display = 'none'; }
+                    if (pubView) pubView.classList.add('hidden');
+                    if (parentView) parentView.classList.add('hidden');
+                    if (schoolView) schoolView.classList.remove('hidden');
+
+                    schoolDashboardState.shareId = shareId;
+                    schoolDashboardState.studiosMap = {};
+                    schoolDashboardState.search = '';
+                    schoolDashboardState.filter = 'ALL';
+                    schoolDashboardState.turmaFilter = 'ALL';
+
+                    const statusMsgEl = document.getElementById('school-dash-status-msg');
+                    const contentEl = document.getElementById('school-dash-content');
+                    const searchInp = document.getElementById('school-dash-search');
+                    if (searchInp) searchInp.value = '';
+
+                    let loadedData = null;
+                    let permissionBlocked = false;
+
+                    if (shareId) {
+                        try {
+                            const snap = await getDoc(doc(db, 'public_checklists', shareId));
+                            if (snap.exists()) {
+                                const d = snap.data();
+                                loadedData = {
+                                    id: snap.id,
+                                    titulo: d.titulo || 'Acompanhamento das Fotos',
+                                    turmaNome: d.turmaNome || 'Turma Geral',
+                                    operators: normalizePublicOperators(d.operators),
+                                    callQueueLimit: normalizeCallQueueLimit(d.callQueueLimit),
+                                    alunos: Array.isArray(d.alunos) ? d.alunos : []
+                                };
+                            }
+                        } catch (err) {
+                            if (err?.code === 'permission-denied') permissionBlocked = true;
+                        }
+                    }
+
+                    if (!loadedData) {
+                        if (contentEl) contentEl.classList.add('hidden');
+                        if (statusMsgEl) {
+                            statusMsgEl.classList.remove('hidden');
+                            statusMsgEl.innerHTML = `
+                                <div class="bg-white rounded-2xl border border-rose-200 p-8 text-center max-w-lg mx-auto shadow-sm space-y-3">
+                                    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+                                        <i data-lucide="alert-circle" class="w-6 h-6"></i>
+                                    </div>
+                                    <h2 class="text-lg font-black text-slate-900">Painel da Escola não encontrado</h2>
+                                    <p class="text-xs text-slate-600">
+                                        ${permissionBlocked
+                                            ? 'A regra de acesso público (public_checklists) ainda não foi publicada no Firebase.'
+                                            : 'Verifique se o link da direção está completo ou peça um novo link ao fotógrafo responsável.'}
+                                    </p>
+                                </div>`;
+                        }
+                        lucide.createIcons();
+                        return;
+                    }
+
+                    if (statusMsgEl) statusMsgEl.classList.add('hidden');
+                    if (contentEl) contentEl.classList.remove('hidden');
+
+                    schoolDashboardState.titulo = loadedData.titulo;
+                    schoolDashboardState.turmaNome = loadedData.turmaNome;
+                    schoolDashboardState.operators = loadedData.operators;
+                    schoolDashboardState.callQueueLimit = loadedData.callQueueLimit;
+                    schoolDashboardState.alunos = [...loadedData.alunos].sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+                    schoolDashboardState.lastUpdatedAt = new Date();
+                    document.title = `Painel da Escola - ${loadedData.titulo}`;
+
+                    attachSchoolDashboardListeners(shareId);
+                    renderSchoolDashboardUI();
+                },
+                setSchoolDashFilter: (filter) => {
+                    schoolDashboardState.filter = filter || 'ALL';
+                    renderSchoolDashboardUI();
+                },
+                setSchoolDashTurmaFilter: (turma) => {
+                    schoolDashboardState.turmaFilter = turma || 'ALL';
+                    renderSchoolDashboardUI();
+                },
+                setSchoolDashSearch: (val) => {
+                    schoolDashboardState.search = (val || '').trim();
+                    renderSchoolDashboardUI();
+                },
+                copySchoolDashboardLink: (shareId) => {
+                    const url = buildSchoolDashboardShareUrl(shareId);
+                    navigator.clipboard.writeText(url).then(() => {
+                        alert(`✅ Link do Painel da Escola (Direção) copiado!\n\n${url}\n\nA direção acompanha o andamento geral das fotos ao vivo, em modo somente leitura e sem login.`);
+                    }).catch(() => {
+                        prompt('Copie o link do Painel da Escola:', url);
+                    });
+                },
+                openSchoolDashboardNewTab: (shareId) => {
+                    window.open(buildSchoolDashboardShareUrl(shareId), '_blank');
+                },
+                shareSchoolDashboardWhatsApp: (shareId) => {
+                    const chk = dbState.checklistsPublicos.find(c => c.id === shareId);
+                    const url = buildSchoolDashboardShareUrl(shareId);
+                    const titulo = chk ? chk.titulo : 'Formatura Infantil';
+                    const text =
+`🏫 *PAINEL DA DIREÇÃO — ACOMPANHAMENTO DAS FOTOS AO VIVO* 📸✨
+━━━━━━━━━━━━━━━━━━━━━━
+📌 *${titulo}*
+
+Segue o link exclusivo para a direção/coordenação da escola acompanhar em tempo real o progresso das fotos em todos os estúdios e por aluno (sem precisar de login):
+
+🔗 *Abrir Painel da Escola:*
+${url}
+
+_Wilkson Fotografias_`;
+                    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+                },
                 // --- ADMIN: GESTÃO DOS CHECKLISTS SEM LOGIN ---
                 updatePublicChecklistCallLimit: async (shareId, newLimit) => {
                     if (!userId || !shareId) return;
@@ -10185,6 +10436,363 @@ ${url}`;
                 return `${base}?${params.toString()}`;
             }
 
+            function buildSchoolDashboardShareUrl(shareId) {
+                const base = window.location.href.split('?')[0].split('#')[0];
+                const params = new URLSearchParams();
+                params.set('escola', shareId);
+                return `${base}?${params.toString()}`;
+            }
+
+            function attachSchoolDashboardListeners(shareId) {
+                if (!shareId) return;
+                if (unsubscribeSchoolDoc) { unsubscribeSchoolDoc(); unsubscribeSchoolDoc = null; }
+                if (unsubscribeSchoolOps) { unsubscribeSchoolOps(); unsubscribeSchoolOps = null; }
+
+                unsubscribeSchoolDoc = onSnapshot(doc(db, 'public_checklists', shareId), (snap) => {
+                    if (snap.exists()) {
+                        const d = snap.data();
+                        schoolDashboardState.titulo = d.titulo || schoolDashboardState.titulo;
+                        schoolDashboardState.turmaNome = d.turmaNome || schoolDashboardState.turmaNome;
+                        schoolDashboardState.operators = normalizePublicOperators(d.operators);
+                        schoolDashboardState.callQueueLimit = normalizeCallQueueLimit(d.callQueueLimit);
+                        if (Array.isArray(d.alunos)) {
+                            schoolDashboardState.alunos = [...d.alunos].sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+                        }
+                        schoolDashboardState.lastUpdatedAt = new Date();
+                        renderSchoolDashboardUI();
+                    }
+                }, () => {});
+
+                unsubscribeSchoolOps = onSnapshot(collection(db, 'public_checklists', shareId, 'operadores'), (snap) => {
+                    const map = {};
+                    snap.docs.forEach(d => {
+                        map[d.id] = { id: d.id, ...d.data() };
+                    });
+                    schoolDashboardState.studiosMap = map;
+                    schoolDashboardState.lastUpdatedAt = new Date();
+                    renderSchoolDashboardUI();
+                }, () => {});
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (isSchoolDashboardMode && schoolDashboardState.shareId && document.visibilityState === 'visible') {
+                    attachSchoolDashboardListeners(schoolDashboardState.shareId);
+                }
+            });
+
+            function renderSchoolDashboardUI() {
+                const titleEl = document.getElementById('school-dash-title');
+                const subEl = document.getElementById('school-dash-subtitle');
+                const updEl = document.getElementById('school-dash-updated');
+                const heroEl = document.getElementById('school-dash-hero');
+                const kpisEl = document.getElementById('school-dash-kpis');
+                const turmasCardEl = document.getElementById('school-dash-turmas-card');
+                const turmasListEl = document.getElementById('school-dash-turmas-list');
+                const callRuleEl = document.getElementById('school-dash-call-rule');
+                const studiosGridEl = document.getElementById('school-dash-studios-grid');
+                const turmaFilterEl = document.getElementById('school-dash-turma-filter');
+                const filterPillsEl = document.getElementById('school-dash-filter-pills');
+                const studentsListEl = document.getElementById('school-dash-students-list');
+
+                const alunos = Array.isArray(schoolDashboardState.alunos) ? schoolDashboardState.alunos : [];
+                const operators = normalizePublicOperators(schoolDashboardState.operators);
+                const callLimit = normalizeCallQueueLimit(schoolDashboardState.callQueueLimit);
+                const totalAlunos = alunos.length;
+                const totalStudios = operators.length;
+
+                if (titleEl) titleEl.innerText = schoolDashboardState.titulo || 'Acompanhamento das Fotos';
+                if (subEl) subEl.innerText = `${schoolDashboardState.turmaNome || 'Todas as Turmas'} • ${totalAlunos} aluno(s) • ${totalStudios} estúdios`;
+                if (updEl && schoolDashboardState.lastUpdatedAt) {
+                    const hhmm = schoolDashboardState.lastUpdatedAt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    updEl.innerText = `Atualizado às ${hhmm}`;
+                }
+                if (callRuleEl) {
+                    callRuleEl.innerText = callLimit === 1
+                        ? 'Regra de fila atual: chamando 1 família por vez por estúdio'
+                        : `Regra de fila atual: chamando até ${callLimit} famílias por vez por estúdio`;
+                }
+
+                // Dados por estúdio
+                const studiosInfo = operators.map((opName, idx) => {
+                    const slotNum = idx + 1;
+                    const opKey = `op_${slotNum}`;
+                    const opDoc = schoolDashboardState.studiosMap[opKey] || {};
+                    const label = opDoc.operatorName || opName;
+                    const checks = opDoc.checks || {};
+                    const summary = getStudioQueueSummary(checks, alunos);
+                    const doneCount = summary.finished.length;
+                    const pct = totalAlunos > 0 ? Math.round((doneCount / totalAlunos) * 100) : 0;
+                    const queuePosMap = {};
+                    summary.inQueue.forEach((item, qIdx) => { queuePosMap[item.aluno.id] = qIdx + 1; });
+                    return { slotNum, opKey, label, checks, summary, doneCount, pct, queuePosMap };
+                });
+
+                // Dados por aluno
+                let totalSessionsDone = 0;
+                const totalSessionsExpected = totalAlunos * totalStudios;
+                let alunos100Done = 0;
+                let alunosNotStarted = 0;
+                let alunosInProgress = 0;
+
+                const studentRows = alunos.map(aluno => {
+                    let doneCount = 0;
+                    let activeShootingLabel = null;
+                    let activeQueueLabel = null;
+                    const perStudio = studiosInfo.map(st => {
+                        const entry = st.checks[aluno.id];
+                        const status = getStudentQueueStatus(entry);
+                        const pos = st.queuePosMap[aluno.id] || null;
+                        if (status === 'FINALIZADO') {
+                            doneCount += 1;
+                            totalSessionsDone += 1;
+                        } else if (status === 'EM_FOTOS') {
+                            activeShootingLabel = st.label;
+                        } else if (status === 'NA_FILA') {
+                            activeQueueLabel = `${st.label} (#${pos || 1})`;
+                        }
+                        return { slotNum: st.slotNum, label: st.label, status, pos, entry };
+                    });
+
+                    let category = 'IN_PROGRESS';
+                    if (totalStudios > 0 && doneCount >= totalStudios) {
+                        category = 'DONE';
+                        alunos100Done += 1;
+                    } else if (doneCount === 0 && !activeShootingLabel && !activeQueueLabel) {
+                        category = 'NOT_STARTED';
+                        alunosNotStarted += 1;
+                    } else {
+                        alunosInProgress += 1;
+                    }
+
+                    return { aluno, doneCount, perStudio, activeShootingLabel, activeQueueLabel, category };
+                });
+
+                const overallPct = totalSessionsExpected > 0 ? Math.round((totalSessionsDone / totalSessionsExpected) * 100) : 0;
+                const totalInPhotoNow = studiosInfo.reduce((acc, s) => acc + s.summary.inPhoto.length, 0);
+                const totalInQueueNow = studiosInfo.reduce((acc, s) => acc + s.summary.inQueue.length, 0);
+
+                // 1. HERO CARD DE PROGRESSO GERAL
+                if (heroEl) {
+                    heroEl.innerHTML = `
+                        <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-2xl p-5 sm:p-6 shadow-md space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Progresso Geral do Evento</span>
+                                    <h2 class="text-2xl sm:text-3xl font-black mt-1">${overallPct}% Concluído</h2>
+                                    <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                                        <strong>${totalSessionsDone}</strong> de <strong>${totalSessionsExpected}</strong> passagens em estúdios finalizadas • <strong>${alunos100Done}</strong> de <strong>${totalAlunos}</strong> alunos já passaram por todos os estúdios.
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-2 flex-shrink-0">
+                                    <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold">
+                                        ${alunos100Done}/${totalAlunos} alunos 100%
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="w-full bg-white/15 rounded-full h-3.5 overflow-hidden">
+                                <div class="bg-gradient-to-r from-emerald-400 to-teal-300 h-full rounded-full transition-all duration-500" style="width: ${overallPct}%"></div>
+                            </div>
+                        </div>`;
+                }
+
+                // 2. KPIs EXECUTIVOS
+                if (kpisEl) {
+                    kpisEl.innerHTML = `
+                        <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-2xs">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700 block">100% Concluídos</span>
+                            <div class="flex items-baseline justify-between mt-1">
+                                <strong class="text-2xl font-black text-emerald-700">${alunos100Done}</strong>
+                                <span class="text-xs font-bold text-slate-400">de ${totalAlunos}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">Passaram nos ${totalStudios} estúdios</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-2xs">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-blue-700 block">📸 Em Fotos Agora</span>
+                            <div class="flex items-baseline justify-between mt-1">
+                                <strong class="text-2xl font-black text-blue-700">${totalInPhotoNow}</strong>
+                                <span class="text-xs font-bold text-slate-400">de ${totalStudios} estúdios</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">Atendimentos simultâneos</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-2xs">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-amber-700 block">⏳ Nas Filas Agora</span>
+                            <div class="flex items-baseline justify-between mt-1">
+                                <strong class="text-2xl font-black text-amber-700">${totalInQueueNow}</strong>
+                                <span class="text-xs font-bold text-slate-400">aguardando</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">Somando todos os estúdios</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-slate-600 block">Não Iniciaram</span>
+                            <div class="flex items-baseline justify-between mt-1">
+                                <strong class="text-2xl font-black text-slate-800">${alunosNotStarted}</strong>
+                                <span class="text-xs font-bold text-slate-400">0/${totalStudios}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">Ainda sem nenhum estúdio</p>
+                        </div>`;
+                }
+
+                // 3. PROGRESSO POR TURMA (quando há múltiplas turmas)
+                const turmasMap = {};
+                studentRows.forEach(row => {
+                    const tName = (row.aluno.turmaNome || schoolDashboardState.turmaNome || 'Geral').trim();
+                    if (!turmasMap[tName]) turmasMap[tName] = { nome: tName, total: 0, doneAll: 0, sessionsDone: 0, sessionsTotal: 0 };
+                    turmasMap[tName].total += 1;
+                    if (row.category === 'DONE') turmasMap[tName].doneAll += 1;
+                    turmasMap[tName].sessionsDone += row.doneCount;
+                    turmasMap[tName].sessionsTotal += totalStudios;
+                });
+                const turmasArr = Object.values(turmasMap).sort((a, b) => a.nome.localeCompare(b.nome));
+
+                if (turmasCardEl && turmasListEl) {
+                    if (turmasArr.length > 1) {
+                        turmasCardEl.classList.remove('hidden');
+                        turmasListEl.innerHTML = turmasArr.map(t => {
+                            const tPct = t.sessionsTotal > 0 ? Math.round((t.sessionsDone / t.sessionsTotal) * 100) : 0;
+                            return `
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-black text-slate-900 truncate">${escapeHtmlSimple(t.nome)}</span>
+                                    <span class="text-xs font-black text-indigo-700">${tPct}%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                                    <div class="bg-indigo-600 h-full rounded-full transition-all duration-300" style="width: ${tPct}%"></div>
+                                </div>
+                                <p class="text-[11px] text-slate-500">${t.doneAll}/${t.total} alunos 100% concluídos</p>
+                            </div>`;
+                        }).join('');
+                    } else {
+                        turmasCardEl.classList.add('hidden');
+                    }
+                }
+
+                // Atualiza select de turmas se houver > 1 turma
+                if (turmaFilterEl) {
+                    if (turmasArr.length > 1) {
+                        turmaFilterEl.classList.remove('hidden');
+                        const currentVal = schoolDashboardState.turmaFilter || 'ALL';
+                        turmaFilterEl.innerHTML = '<option value="ALL">Todas as Turmas</option>' +
+                            turmasArr.map(t => `<option value="${escapeHtmlSimple(t.nome)}" ${currentVal === t.nome ? 'selected' : ''}>${escapeHtmlSimple(t.nome)} (${t.total})</option>`).join('');
+                    } else {
+                        turmaFilterEl.classList.add('hidden');
+                    }
+                }
+
+                // 4. CARDS DOS 6 ESTÚDIOS AO VIVO
+                if (studiosGridEl) {
+                    studiosGridEl.innerHTML = studiosInfo.map(s => {
+                        const shootingNow = s.summary.inPhoto[0];
+                        const nextInQueue = s.summary.inQueue[0];
+                        const qLen = s.summary.inQueue.length;
+                        const statusBlock = shootingNow
+                            ? `<div class="px-2.5 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center justify-between gap-2">
+                                    <span class="truncate font-bold">📸 ${escapeHtmlSimple(shootingNow.aluno.nome)}</span>
+                                    <span class="text-[10px] font-bold text-blue-600 flex-shrink-0">${escapeHtmlSimple(shootingNow.entry?.startedAt || '')}</span>
+                               </div>`
+                            : `<div class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-dashed border-slate-200 text-[11px] text-slate-500 font-semibold">Estúdio livre no momento</div>`;
+
+                        const queueLine = qLen > 0
+                            ? `<p class="text-[11px] text-amber-800 font-semibold truncate">⏳ <strong>${qLen} na fila</strong> • Próximo: ${escapeHtmlSimple(nextInQueue?.aluno?.nome || '')}</p>`
+                            : `<p class="text-[11px] text-teal-700 font-semibold">✨ Sem fila aguardando</p>`;
+
+                        return `
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-black flex items-center justify-center flex-shrink-0">E${s.slotNum}</span>
+                                    <span class="text-sm font-black text-slate-900 truncate">${escapeHtmlSimple(s.label)}</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-black flex-shrink-0">${s.doneCount}/${totalAlunos} (${s.pct}%)</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                                <div class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: ${s.pct}%"></div>
+                            </div>
+                            ${statusBlock}
+                            <div class="flex items-center justify-between gap-2 pt-0.5">
+                                ${queueLine}
+                                <span class="text-[10px] text-slate-400 font-semibold flex-shrink-0">~${s.summary.avgMin} min/foto</span>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+
+                // 5. PILLS DE FILTRO DE ALUNOS
+                if (filterPillsEl) {
+                    const filters = [
+                        { id: 'ALL', label: `Todos (${totalAlunos})` },
+                        { id: 'IN_PROGRESS', label: `Em Andamento (${alunosInProgress})` },
+                        { id: 'DONE', label: `100% Concluídos (${alunos100Done})` },
+                        { id: 'NOT_STARTED', label: `Não Iniciaram (${alunosNotStarted})` }
+                    ];
+                    filterPillsEl.innerHTML = filters.map(f => {
+                        const active = schoolDashboardState.filter === f.id;
+                        return `<button type="button" onclick="window.app.setSchoolDashFilter('${f.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${f.label}</button>`;
+                    }).join('');
+                }
+
+                // 6. LISTA / MATRIZ DE ALUNOS
+                if (studentsListEl) {
+                    const q = (schoolDashboardState.search || '').toLowerCase();
+                    const tf = schoolDashboardState.turmaFilter || 'ALL';
+                    const filteredRows = studentRows.filter(row => {
+                        if (schoolDashboardState.filter !== 'ALL' && row.category !== schoolDashboardState.filter) return false;
+                        if (tf !== 'ALL' && (row.aluno.turmaNome || schoolDashboardState.turmaNome || 'Geral').trim() !== tf) return false;
+                        if (q && !(row.aluno.nome || '').toLowerCase().includes(q) && !(row.aluno.pai || '').toLowerCase().includes(q)) return false;
+                        return true;
+                    });
+
+                    if (filteredRows.length === 0) {
+                        studentsListEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 italic bg-slate-50 rounded-xl border border-dashed border-slate-200">Nenhum aluno encontrado para este filtro.</div>`;
+                    } else {
+                        studentsListEl.innerHTML = filteredRows.map(row => {
+                            const liveNote = row.activeShootingLabel
+                                ? `<span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black">📸 Em Fotos: ${escapeHtmlSimple(row.activeShootingLabel)}</span>`
+                                : (row.activeQueueLabel
+                                    ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-black">⏳ Fila: ${escapeHtmlSimple(row.activeQueueLabel)}</span>`
+                                    : (row.category === 'DONE'
+                                        ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">✓ Completo</span>'
+                                        : ''));
+
+                            const studioBadges = row.perStudio.map(ps => {
+                                if (ps.status === 'FINALIZADO') {
+                                    return `<span title="${escapeHtmlSimple(ps.label)}: Finalizado ${escapeHtmlSimple(ps.entry?.finishedAt || ps.entry?.at || '')}" class="px-2 py-1 rounded-lg bg-emerald-500 text-white text-[10px] font-black">E${ps.slotNum} ✓</span>`;
+                                }
+                                if (ps.status === 'EM_FOTOS') {
+                                    return `<span title="${escapeHtmlSimple(ps.label)}: Fazendo fotos agora" class="px-2 py-1 rounded-lg bg-blue-600 text-white text-[10px] font-black animate-pulse">E${ps.slotNum} 📸</span>`;
+                                }
+                                if (ps.status === 'NA_FILA') {
+                                    return `<span title="${escapeHtmlSimple(ps.label)}: Na fila (#${ps.pos})" class="px-2 py-1 rounded-lg bg-amber-400 text-amber-950 text-[10px] font-black">E${ps.slotNum} #${ps.pos}</span>`;
+                                }
+                                return `<span title="${escapeHtmlSimple(ps.label)}: Pendente" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-[10px] font-bold">E${ps.slotNum} —</span>`;
+                            }).join('');
+
+                            const rowBg = row.category === 'DONE'
+                                ? 'bg-emerald-50/40 border-emerald-200'
+                                : (row.activeShootingLabel ? 'bg-blue-50/40 border-blue-200' : 'bg-white border-slate-200');
+
+                            return `
+                            <div class="p-3 sm:p-3.5 rounded-xl border flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 ${rowBg}">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="text-xs sm:text-sm font-black text-slate-900 truncate">${escapeHtmlSimple(row.aluno.nome)}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-black">${row.doneCount}/${totalStudios}</span>
+                                        ${liveNote}
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 truncate mt-0.5">
+                                        ${row.aluno.turmaNome ? escapeHtmlSimple(row.aluno.turmaNome) : ''}${row.aluno.turmaNome && row.aluno.pai ? ' • ' : ''}${row.aluno.pai ? `Resp: ${escapeHtmlSimple(row.aluno.pai)}` : ''}
+                                    </p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0">
+                                    ${studioBadges}
+                                </div>
+                            </div>`;
+                        }).join('');
+                    }
+                }
+
+                lucide.createIcons();
+            }
+
             function subscribeAdminPublicOperators(shareId) {
                 if (unsubscribeAdminPublicOps) { unsubscribeAdminPublicOps(); unsubscribeAdminPublicOps = null; }
                 adminPublicOperatorsMap = {};
@@ -10257,6 +10865,7 @@ ${url}`;
                 const alunosArr = Array.isArray(activeChk.alunos) ? activeChk.alunos : [];
                 const totalAlunos = alunosArr.length;
                 const parentUrl = buildParentQueueShareUrl(activeChk.id);
+                const schoolUrl = buildSchoolDashboardShareUrl(activeChk.id);
 
                 const operatorCardsHtml = operators.map((opName, idx) => {
                     const slotNum = idx + 1;
@@ -10366,6 +10975,33 @@ ${url}`;
                                 </button>
                                 <button type="button" onclick="window.app.printParentQueueQRPoster('${activeChk.id}')" class="bg-amber-400 hover:bg-amber-300 text-amber-950 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition shadow-xs">
                                     <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR Code Mesas
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DESTAQUE: DASHBOARD DA ESCOLA / DIREÇÃO (SOMENTE LEITURA • TEMPO REAL) -->
+                    <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-5 sm:p-6 rounded-2xl shadow-md border border-slate-700">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="space-y-1">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-black uppercase tracking-wider">
+                                    <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Dashboard da Escola (Direção • Somente Leitura)
+                                </span>
+                                <h3 class="text-base sm:text-lg font-black">Painel Geral para Direção / Coordenação</h3>
+                                <p class="text-xs text-slate-300 max-w-xl">
+                                    Compartilhe este link exclusivo com a direção da escola para acompanhar o <strong>progresso geral ao vivo</strong> (% concluído, status dos 6 estúdios, turmas e quais alunos já finalizaram) — sem acesso ao financeiro ou edições.
+                                </p>
+                                <p class="text-[11px] font-mono bg-white/10 px-2.5 py-1 rounded-lg inline-block mt-1 break-all text-emerald-200">${escapeHtmlSimple(schoolUrl)}</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2 flex-shrink-0">
+                                <button type="button" onclick="window.app.copySchoolDashboardLink('${activeChk.id}')" class="bg-white hover:bg-slate-100 text-slate-900 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition shadow-xs">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Link Escola
+                                </button>
+                                <button type="button" onclick="window.app.shareSchoolDashboardWhatsApp('${activeChk.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-white px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition shadow-xs">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp Direção
+                                </button>
+                                <button type="button" onclick="window.app.openSchoolDashboardNewTab('${activeChk.id}')" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir Painel
                                 </button>
                             </div>
                         </div>
@@ -10504,11 +11140,12 @@ ${url}`;
                 });
             }
 
-            // Detectar abertura direta via Link Público Sem Login (?fila=..., ?checklist=..., ?modo=fila ou ?modo=checklist)
+            // Detectar abertura direta via Link Público Sem Login (?fila=..., ?escola=..., ?checklist=..., ?modo=fila ou ?modo=checklist)
             (function initPublicChecklistFromUrl() {
                 try {
                     const params = new URLSearchParams(window.location.search);
                     const filaId = params.get('fila');
+                    const escolaId = params.get('escola');
                     const checklistId = params.get('checklist');
                     const pessoaParam = params.get('p') || params.get('pessoa');
                     const modo = params.get('modo');
@@ -10519,6 +11156,8 @@ ${url}`;
 
                     if (filaId) {
                         window.app.enterParentQueueMode({ shareId: filaId });
+                    } else if (escolaId) {
+                        window.app.enterSchoolDashboardMode({ shareId: escolaId });
                     } else if (checklistId || encodedData) {
                         window.app.enterPublicChecklistMode({
                             shareId: checklistId,

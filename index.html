@@ -8547,6 +8547,48 @@ WhatsApp: (81) 98845-6625`;
                     const aluno = publicChecklistState.alunos.find(a => a.id === alunoId);
                     alert(`🔔 Alerta reenviado para o celular do responsável de ${aluno ? aluno.nome : 'aluno'}!`);
                 },
+                callStudentOnWhatsApp: (alunoId, pos = 1) => {
+                    if (!publicChecklistState.shareId || !publicChecklistState.operatorKey) return;
+                    const aluno = (publicChecklistState.alunos || []).find(a => a.id === alunoId);
+                    if (!aluno) return;
+
+                    const studioLabel = publicChecklistState.operatorName || 'Estúdio de Fotos';
+                    const respLine = aluno.pai ? `Olá *${aluno.pai}*!` : 'Olá!';
+                    const posText = pos === 1 ? ' (Próximo a fotografar!)' : ` (Posição #${pos})`;
+                    const msg =
+`🔔 *SUA VEZ NA FILA DAS FOTOS!* 📸✨
+
+${respLine}
+Chegou a vez de *${aluno.nome}* ir agora para a fila do *${studioLabel}*${posText}.
+
+Estamos aguardando vocês no estúdio! 😊`;
+
+                    // Normaliza telefone brasileiro (adiciona DDI 55 se tiver 10 ou 11 dígitos)
+                    const rawDigits = String(aluno.contato || '').replace(/\D/g, '');
+                    let waPhone = '';
+                    if (rawDigits.length >= 10 && rawDigits.length <= 11) {
+                        waPhone = `55${rawDigits}`;
+                    } else if (rawDigits.length >= 12 && rawDigits.startsWith('55')) {
+                        waPhone = rawDigits;
+                    } else if (rawDigits.length >= 12) {
+                        waPhone = rawDigits;
+                    }
+
+                    // Registra horário do aviso via WhatsApp no status do aluno
+                    const entry = publicChecklistState.checks[alunoId];
+                    if (entry && getStudentQueueStatus(entry) === 'NA_FILA') {
+                        const now = Date.now();
+                        entry.whatsappCalledAt = new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                        entry.calledAtMs = now;
+                        persistPublicOperatorChecks();
+                        renderPublicChecklistUI();
+                    }
+
+                    const waUrl = waPhone
+                        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+                        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+                    window.open(waUrl, '_blank');
+                },
                 resetStudentQueueStatus: (alunoId) => {
                     if (!publicChecklistState.shareId || !publicChecklistState.operatorKey) return;
                     const entry = publicChecklistState.checks[alunoId];
@@ -9121,6 +9163,7 @@ _Wilkson Fotografias_`;
                             id: a.id,
                             nome: a.nome || '',
                             pai: a.pai || '',
+                            contato: a.contato || '',
                             turmaNome: getNomeTurma(a.turmaId),
                             temContrato: hasContract(a)
                         }));
@@ -9460,6 +9503,13 @@ ${url}`;
                                     const isCalled = pos <= callLimit;
                                     const safeId = escapeHtmlSimple(aluno.id).replace(/'/g, "\\'");
                                     const calledBadgeLabel = pos === 1 ? '🔔 PRÓXIMO (NA FILA)' : `🔔 #${pos} CHAMADO À FILA`;
+                                    const hasPhone = String(aluno.contato || '').replace(/\D/g, '').length >= 10;
+                                    const waTitle = hasPhone
+                                        ? `Chamar no WhatsApp (${escapeHtmlSimple(aluno.contato)})`
+                                        : 'Chamar no WhatsApp (sem telefone salvo — abre para escolher o contato)';
+                                    const zapSentTag = entry?.whatsappCalledAt
+                                        ? ` • <span class="text-emerald-700 font-bold">✓ Zap ${escapeHtmlSimple(entry.whatsappCalledAt)}</span>`
+                                        : '';
                                     return `
                                     <div class="p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${isCalled ? 'bg-emerald-50/70' : 'bg-white'}">
                                         <div class="flex items-center gap-3 min-w-0">
@@ -9471,17 +9521,23 @@ ${url}`;
                                                         ? `<span class="px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-black rounded-full ${pos === 1 ? 'animate-pulse' : ''}">${calledBadgeLabel}</span>`
                                                         : '<span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-full">🪑 Na mesa</span>'}
                                                 </div>
-                                                <p class="text-[11px] text-slate-500 truncate">Chegou às ${escapeHtmlSimple(entry?.queueEnteredAt || '--:--')}${aluno.pai ? ` • Resp: ${escapeHtmlSimple(aluno.pai)}` : ''}</p>
+                                                <p class="text-[11px] text-slate-500 truncate">Chegou às ${escapeHtmlSimple(entry?.queueEnteredAt || '--:--')}${aluno.pai ? ` • Resp: ${escapeHtmlSimple(aluno.pai)}` : ''}${zapSentTag}</p>
                                             </div>
                                         </div>
-                                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                                        <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0">
                                             <button type="button" onclick="window.app.startStudentPhotos('${safeId}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1">
                                                 <i data-lucide="camera" class="w-3.5 h-3.5"></i> Iniciar Fotos
                                             </button>
                                             ${isCalled ? `
-                                            <button type="button" onclick="window.app.pingNextStudentInQueue('${safeId}')" title="Reenviar alerta sonoro/notificação para o celular do responsável" class="p-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-xl transition">
+                                            <button type="button" onclick="window.app.callStudentOnWhatsApp('${safeId}', ${pos})" title="${waTitle}" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1">
+                                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+                                            </button>
+                                            <button type="button" onclick="window.app.pingNextStudentInQueue('${safeId}')" title="Reenviar alerta sonoro/notificação na tela dos pais" class="p-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-xl transition">
                                                 <i data-lucide="bell-ring" class="w-4 h-4"></i>
-                                            </button>` : ''}
+                                            </button>` : `
+                                            <button type="button" onclick="window.app.callStudentOnWhatsApp('${safeId}', ${pos})" title="${waTitle}" class="p-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl transition">
+                                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                            </button>`}
                                             <button type="button" onclick="window.app.resetStudentQueueStatus('${safeId}')" title="Remover da fila" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition">
                                                 <i data-lucide="x" class="w-4 h-4"></i>
                                             </button>
@@ -9619,14 +9675,22 @@ ${url}`;
                     } else if (st === 'NA_FILA') {
                         const pos = queuePosMap[aluno.id] || 1;
                         const isCalled = pos <= callLimit;
+                        const hasPhone = String(aluno.contato || '').replace(/\D/g, '').length >= 10;
+                        const waTitle = hasPhone
+                            ? `Chamar no WhatsApp (${escapeHtmlSimple(aluno.contato)})`
+                            : 'Chamar no WhatsApp (sem telefone salvo — escolher contato)';
                         cardCls = isCalled ? 'bg-emerald-50/70 border-emerald-300' : 'bg-amber-50/60 border-amber-200';
                         badgeHtml = isCalled
                             ? `<span class="px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-black rounded-full">🔔 #${pos} ${pos === 1 ? 'Próximo' : 'Na Fila'}</span>`
                             : `<span class="px-2 py-0.5 bg-amber-200 text-amber-900 text-[10px] font-black rounded-full">#${pos} Na Mesa</span>`;
-                        timeSubtitle = entry?.queueEnteredAt ? ` • Chegou ${escapeHtmlSimple(entry.queueEnteredAt)}` : '';
+                        timeSubtitle = (entry?.queueEnteredAt ? ` • Chegou ${escapeHtmlSimple(entry.queueEnteredAt)}` : '') +
+                            (entry?.whatsappCalledAt ? ` • ✓ Zap ${escapeHtmlSimple(entry.whatsappCalledAt)}` : '');
                         actionsHtml = `
                             <button type="button" onclick="window.app.startStudentPhotos('${safeId}')" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1">
                                 <i data-lucide="camera" class="w-3.5 h-3.5"></i> Iniciar Fotos
+                            </button>
+                            <button type="button" onclick="window.app.callStudentOnWhatsApp('${safeId}', ${pos})" title="${waTitle}" class="p-2 ${isCalled ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'} rounded-xl transition">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
                             </button>
                             ${isCalled ? `
                             <button type="button" onclick="window.app.pingNextStudentInQueue('${safeId}')" title="Reenviar alerta para o celular" class="p-2 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-xl transition">
@@ -11084,6 +11148,7 @@ ${url}`;
                             id: a.id,
                             nome: a.nome || '',
                             pai: a.pai || '',
+                            contato: a.contato || '',
                             turmaNome: getNomeTurma(a.turmaId),
                             temContrato: hasContract(a)
                         }));

@@ -2772,15 +2772,50 @@
                 if (n > 10) return 10;
                 return n;
             }
+            function extractBrazilWhatsAppPhone(raw) {
+                const text = String(raw || '').trim();
+                if (!text) return { waPhone: '', rawText: '', missingDDD: false };
+
+                // Se houver mais de um telefone no campo (ex: "81 98888-7777 / 81 99999-0000"), testa cada pedaço separadamente
+                const chunks = text.split(/[\/,;|&\n]+|\bou\b/i).map(s => s.trim()).filter(Boolean);
+                const candidates = chunks.length > 0 ? chunks : [text];
+
+                let foundShortDigits = '';
+                for (const chunk of candidates) {
+                    let digits = chunk.replace(/\D/g, '').replace(/^0+/, '');
+                    if (!digits) continue;
+                    // Se ainda tiver 20+ dígitos (dois números sem separador), pega os primeiros 11
+                    if (digits.length >= 20) {
+                        digits = digits.slice(0, 11);
+                    }
+                    if (digits.length >= 10 && digits.length <= 11) {
+                        return { waPhone: `55${digits}`, rawText: chunk, missingDDD: false };
+                    }
+                    if (digits.length >= 12 && digits.length <= 13 && digits.startsWith('55')) {
+                        return { waPhone: digits, rawText: chunk, missingDDD: false };
+                    }
+                    if (digits.length >= 12 && digits.length <= 15) {
+                        return { waPhone: digits, rawText: chunk, missingDDD: false };
+                    }
+                    if (digits.length >= 8 && digits.length <= 9 && !foundShortDigits) {
+                        foundShortDigits = digits;
+                    }
+                }
+
+                if (foundShortDigits) {
+                    return { waPhone: '', rawText: foundShortDigits, missingDDD: true };
+                }
+                return { waPhone: '', rawText: text, missingDDD: false };
+            }
             function resolveStudentContactPhone(a) {
                 if (!a) return '';
-                const direct = a.contato || a.telefone || a.whatsapp || '';
+                const direct = a.contato || a.telefone || a.whatsapp || a.celular || a.tel || a.fone || '';
                 if (String(direct).replace(/\D/g, '').length >= 8) return String(direct).trim();
                 const ctr = (dbState.contratosGerados || []).find(c =>
                     (c.alunoId && c.alunoId === a.id) ||
                     (c.alunoNome && a.nome && c.alunoNome.trim().toLowerCase() === a.nome.trim().toLowerCase())
                 );
-                return String(ctr?.telefone || ctr?.contato || '').trim();
+                return String(ctr?.telefone || ctr?.contato || ctr?.whatsapp || '').trim();
             }
             let publicChecklistState = {
                 shareId: null,
@@ -4949,6 +4984,31 @@
 
                 try {
                     await updateDoc(doc(db, `users/${userId}/${col}/${id}`), updatePayload);
+                    // Se editou um aluno, propaga automaticamente nome/responsável/telefone para as sessões públicas ativas
+                    if (col === 'alunos' && Array.isArray(dbState.checklistsPublicos) && dbState.checklistsPublicos.length > 0) {
+                        const nowIso = new Date().toISOString();
+                        dbState.checklistsPublicos.forEach((chk) => {
+                            if (!Array.isArray(chk.alunos)) return;
+                            let changed = false;
+                            const nextAlunos = chk.alunos.map(item => {
+                                if (item.id === id) {
+                                    changed = true;
+                                    return {
+                                        ...item,
+                                        nome: updatePayload.nome || item.nome,
+                                        pai: updatePayload.pai !== undefined ? updatePayload.pai : item.pai,
+                                        contato: updatePayload.contato !== undefined ? updatePayload.contato : item.contato,
+                                        temContrato: updatePayload.temContrato !== undefined ? updatePayload.temContrato : item.temContrato
+                                    };
+                                }
+                                return item;
+                            });
+                            if (changed) {
+                                setDoc(doc(db, `users/${userId}/checklists_publicos/${chk.id}`), { alunos: nextAlunos, updatedAt: nowIso }, { merge: true }).catch(() => {});
+                                setDoc(doc(db, 'public_checklists', chk.id), { alunos: nextAlunos, updatedAt: nowIso }, { merge: true }).catch(() => {});
+                            }
+                        });
+                    }
                     window.app.closeEditModal();
                 } catch (error) {
                     console.error("Erro ao editar:", error);
@@ -8574,30 +8634,31 @@ Chegou a vez de *${aluno.nome}* ir agora para a fila do *${studioLabel}*${posTex
 Estamos aguardando vocês no estúdio! 😊
 _Equipe Wilkson Fotografias_`;
 
-                    const normalizeWaPhone = (raw) => {
-                        let digits = String(raw || '').replace(/\D/g, '').replace(/^0+/, '');
-                        if (digits.length >= 10 && digits.length <= 11) return `55${digits}`;
-                        if (digits.length >= 12) return digits;
-                        return '';
-                    };
+                    const rawPhone = aluno.contato || aluno.telefone || aluno.whatsapp || aluno.celular || '';
+                    const parsed = extractBrazilWhatsAppPhone(rawPhone);
+                    let waPhone = parsed.waPhone;
 
-                    let waPhone = normalizeWaPhone(aluno.contato || aluno.telefone || aluno.whatsapp);
-
-                    // Se não houver telefone salvo nesta sessão, pergunta o número com DDD (evita cair na tela "Enviar para..." do iPhone)
+                    // Se não houver telefone ou estiver sem DDD, pede para confirmar/completar (evita cair em "Enviar para..." no iPhone)
                     if (!waPhone) {
-                        const typed = prompt(
-                            `Nenhum telefone encontrado para "${aluno.nome}" nesta sessão.\n\n` +
-                            `Digite o WhatsApp com DDD (ex: 99988887777) para abrir direto na conversa:\n` +
-                            `(Dica: clique em "Sincronizar Alunos" no painel admin para puxar todos os telefones cadastrados.)`,
-                            aluno.contato || ''
-                        );
+                        const promptMsg = parsed.missingDDD
+                            ? `O telefone de "${aluno.nome}" (${parsed.rawText}) está SEM DDD!\n\nInforme o DDD + número (ex: 81${parsed.rawText}) para abrir direto no WhatsApp:`
+                            : `Nenhum telefone salvo para "${aluno.nome}" nesta sessão.\n\nDigite o WhatsApp com DDD (ex: 81988887777) para abrir direto na conversa:\n(No painel Admin → Estúdios/Fila, clique em "Sincronizar Telefones" para puxar todos de uma vez.)`;
+                        const typed = prompt(promptMsg, rawPhone || '');
                         if (!typed) return;
-                        waPhone = normalizeWaPhone(typed);
-                        if (!waPhone) {
-                            alert('Número inválido. Informe o DDD + número (ex: 99988887777).');
+                        const parsedTyped = extractBrazilWhatsAppPhone(typed);
+                        if (!parsedTyped.waPhone) {
+                            alert('Número inválido ou sem DDD. Informe DDD + número (ex: 81988887777).');
                             return;
                         }
+                        waPhone = parsedTyped.waPhone;
                         aluno.contato = typed.trim();
+                        // Salva o número corrigido na sessão para todos os 6 estúdios já terem
+                        try {
+                            setDoc(doc(db, 'public_checklists', publicChecklistState.shareId), {
+                                alunos: publicChecklistState.alunos,
+                                updatedAt: new Date().toISOString()
+                            }, { merge: true }).catch(() => {});
+                        } catch (e) {}
                     }
 
                     // Registra horário do aviso via WhatsApp no status do aluno
@@ -9200,14 +9261,34 @@ _Wilkson Fotografias_`;
                     };
                     delete updatedPayload.id;
 
+                    const comZapValido = alunosFiltrados.filter(a => Boolean(extractBrazilWhatsAppPhone(a.contato).waPhone)).length;
+                    const semDDDCount = alunosFiltrados.filter(a => extractBrazilWhatsAppPhone(a.contato).missingDDD).length;
+
                     try {
                         await setDoc(doc(db, `users/${userId}/checklists_publicos/${shareId}`), updatedPayload, { merge: true });
+                        let pubOk = false;
                         try {
                             await setDoc(doc(db, 'public_checklists', shareId), updatedPayload, { merge: true });
+                            pubOk = true;
                         } catch (pubErr) {
                             console.warn('Aviso ao atualizar coleção pública:', pubErr);
                         }
-                        alert(`✅ Lista sincronizada com ${alunosFiltrados.length} aluno(s)! As marcações existentes foram preservadas.`);
+                        try {
+                            const rawCache = localStorage.getItem('formatura_pub_cache_list_v1');
+                            const cacheObj = rawCache ? JSON.parse(rawCache) : {};
+                            cacheObj[shareId] = { id: shareId, ...updatedPayload };
+                            localStorage.setItem('formatura_pub_cache_list_v1', JSON.stringify(cacheObj));
+                        } catch (cacheErr) {}
+                        chk.alunos = alunosFiltrados;
+                        chk.updatedAt = updatedPayload.updatedAt;
+                        renderPublicChecklistAdmin();
+
+                        if (!pubOk) {
+                            alert(`⚠️ Atualizado apenas no admin, mas o Firebase bloqueou a atualização em public_checklists. Verifique as regras do Firestore.`);
+                        } else {
+                            const dddNote = semDDDCount > 0 ? `\n⚠️ ${semDDDCount} aluno(s) estão com telefone SEM DDD (adicione o DDD no cadastro de Alunos).` : '';
+                            alert(`✅ Sincronizado com sucesso!\n\n• ${alunosFiltrados.length} aluno(s) na sessão\n• 📞 ${comZapValido} com WhatsApp pronto para 1-toque${dddNote}\n\nAs marcações e filas existentes foram preservadas.`);
+                        }
                     } catch (err) {
                         console.error('Erro ao sincronizar alunos do checklist público:', err);
                         alert('Erro ao sincronizar lista de alunos.');
@@ -9528,10 +9609,16 @@ ${url}`;
                                     const isCalled = pos <= callLimit;
                                     const safeId = escapeHtmlSimple(aluno.id).replace(/'/g, "\\'");
                                     const calledBadgeLabel = pos === 1 ? '🔔 PRÓXIMO (NA FILA)' : `🔔 #${pos} CHAMADO À FILA`;
-                                    const hasPhone = String(aluno.contato || '').replace(/\D/g, '').length >= 10;
+                                    const parsedPhone = extractBrazilWhatsAppPhone(aluno.contato || aluno.telefone || aluno.whatsapp);
+                                    const hasPhone = Boolean(parsedPhone.waPhone);
                                     const waTitle = hasPhone
-                                        ? `Chamar no WhatsApp (${escapeHtmlSimple(aluno.contato)})`
-                                        : 'Chamar no WhatsApp (sem telefone salvo — abre para escolher o contato)';
+                                        ? `Chamar no WhatsApp (${escapeHtmlSimple(aluno.contato || parsedPhone.rawText)})`
+                                        : (parsedPhone.missingDDD ? `Telefone sem DDD (${escapeHtmlSimple(parsedPhone.rawText)}) — clique para completar` : 'Sem telefone sincronizado — clique para informar');
+                                    const phoneTag = hasPhone
+                                        ? ` • <span class="text-slate-600">📞 ${escapeHtmlSimple(aluno.contato || parsedPhone.rawText)}</span>`
+                                        : (parsedPhone.missingDDD
+                                            ? ` • <span class="text-amber-700 font-bold">⚠️ Tel sem DDD</span>`
+                                            : ` • <span class="text-rose-500">Sem tel</span>`);
                                     const zapSentTag = entry?.whatsappCalledAt
                                         ? ` • <span class="text-emerald-700 font-bold">✓ Zap ${escapeHtmlSimple(entry.whatsappCalledAt)}</span>`
                                         : '';
@@ -9546,7 +9633,7 @@ ${url}`;
                                                         ? `<span class="px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-black rounded-full ${pos === 1 ? 'animate-pulse' : ''}">${calledBadgeLabel}</span>`
                                                         : '<span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-full">🪑 Na mesa</span>'}
                                                 </div>
-                                                <p class="text-[11px] text-slate-500 truncate">Chegou às ${escapeHtmlSimple(entry?.queueEnteredAt || '--:--')}${aluno.pai ? ` • Resp: ${escapeHtmlSimple(aluno.pai)}` : ''}${zapSentTag}</p>
+                                                <p class="text-[11px] text-slate-500 truncate">Chegou às ${escapeHtmlSimple(entry?.queueEnteredAt || '--:--')}${aluno.pai ? ` • Resp: ${escapeHtmlSimple(aluno.pai)}` : ''}${phoneTag}${zapSentTag}</p>
                                             </div>
                                         </div>
                                         <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0">
@@ -11123,9 +11210,18 @@ ${url}`;
                                     <i data-lucide="camera" class="w-3.5 h-3.5"></i> Controle dos Estúdios (Assistentes Sem Login)
                                 </span>
                                 <h3 class="text-lg font-black text-slate-900 mt-0.5">${escapeHtmlSimple(activeChk.titulo || 'Checklist')}</h3>
-                                <p class="text-xs text-slate-500">${escapeHtmlSimple(activeChk.turmaNome || 'Todas as Turmas')} • <strong>${totalAlunos} aluno(s)</strong></p>
+                                <p class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                                    <span>${escapeHtmlSimple(activeChk.turmaNome || 'Todas as Turmas')} • <strong>${totalAlunos} aluno(s)</strong></span>
+                                    ${(() => {
+                                        const comZap = alunosArr.filter(a => Boolean(extractBrazilWhatsAppPhone(a.contato || a.telefone || a.whatsapp).waPhone)).length;
+                                        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${comZap > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">📞 ${comZap}/${totalAlunos} com WhatsApp</span>`;
+                                    })()}
+                                </p>
                             </div>
                             <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="window.app.syncAdminPublicChecklistStudents('${activeChk.id}')" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" title="Atualizar lista de alunos e telefones cadastrados">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sincronizar Alunos/Tel
+                                </button>
                                 <button type="button" onclick="window.app.copyPublicChecklistLink('${activeChk.id}', null)" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-xs">
                                     <i data-lucide="copy" class="w-3.5 h-3.5"></i> Link Geral Equipe
                                 </button>

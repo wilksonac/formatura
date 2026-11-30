@@ -205,13 +205,16 @@
                 <p class="text-xs text-slate-500 font-medium mt-0.5">Wilkson Fotografias</p>
             </div>
 
-            <!-- Abas da Tela Inicial: Admin vs Checklist Sem Login -->
-            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-5 border border-slate-200/70">
-                <button type="button" id="login-tab-admin" onclick="window.app.switchLoginTab('admin')" class="py-2 px-3 rounded-lg bg-white text-slate-900 shadow-xs text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                    <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-700"></i> Acesso Admin
+            <!-- Abas da Tela Inicial: Admin vs Estúdios vs Fila dos Pais -->
+            <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl mb-5 border border-slate-200/70">
+                <button type="button" id="login-tab-admin" onclick="window.app.switchLoginTab('admin')" class="py-2 px-2 rounded-lg bg-white text-slate-900 shadow-xs text-[11px] font-bold flex items-center justify-center gap-1 transition">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-700"></i> Admin
                 </button>
-                <button type="button" id="login-tab-checklist" onclick="window.app.switchLoginTab('checklist')" class="py-2 px-3 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-                    <i data-lucide="list-checks" class="w-3.5 h-3.5 text-teal-600"></i> Checklist (Sem Login)
+                <button type="button" id="login-tab-checklist" onclick="window.app.switchLoginTab('checklist')" class="py-2 px-2 rounded-lg text-slate-600 hover:text-slate-900 text-[11px] font-semibold flex items-center justify-center gap-1 transition">
+                    <i data-lucide="camera" class="w-3.5 h-3.5 text-teal-600"></i> Estúdios
+                </button>
+                <button type="button" id="login-tab-fila" onclick="window.app.switchLoginTab('fila')" class="py-2 px-2 rounded-lg text-slate-600 hover:text-slate-900 text-[11px] font-semibold flex items-center justify-center gap-1 transition">
+                    <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-blue-600"></i> Fila (Pais)
                 </button>
             </div>
 
@@ -232,33 +235,33 @@
                 </div>
             </form>
 
-            <!-- Painel 2: Acesso Rápido ao Checklist Sem Login -->
+            <!-- Painel 2: Acesso Rápido ao Checklist/Estúdios ou Fila dos Pais (Sem Login) -->
             <div id="login-public-checklist-panel" class="hidden space-y-4">
-                <div class="p-3 bg-teal-50/80 border border-teal-200 rounded-xl text-xs text-teal-900">
+                <div id="login-public-info-box" class="p-3 bg-teal-50/80 border border-teal-200 rounded-xl text-xs text-teal-900">
                     <p class="font-bold flex items-center gap-1.5">
-                        <i data-lucide="users" class="w-4 h-4 text-teal-600"></i> Checklist Independente (Equipe)
+                        <i data-lucide="users" class="w-4 h-4 text-teal-600"></i> Controle dos Estúdios (Sem Login)
                     </p>
                     <p class="text-[11px] text-teal-800 mt-1">
-                        Acesse sem senha! Cada pessoa marca os alunos de forma <strong>100% independente</strong> sem alterar a lista dos colegas.
+                        Assistentes registram chegada à fila, início e fim das fotos de forma <strong>100% independente</strong>.
                     </p>
                 </div>
 
                 <div>
                     <div class="flex justify-between items-center mb-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Checklists Disponíveis</span>
+                        <span id="login-public-list-title" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Sessões Disponíveis</span>
                         <button type="button" onclick="window.app.loadAvailablePublicChecklists()" class="text-[11px] text-teal-700 hover:text-teal-900 font-bold flex items-center gap-1">
                             <i data-lucide="refresh-cw" class="w-3 h-3"></i> Atualizar
                         </button>
                     </div>
                     <div id="login-public-checklists-list" class="space-y-2 max-h-52 overflow-y-auto pr-0.5">
-                        <p class="text-xs text-slate-400 text-center py-4 italic">Carregando checklists...</p>
+                        <p class="text-xs text-slate-400 text-center py-4 italic">Carregando...</p>
                     </div>
                 </div>
 
                 <div class="pt-3 border-t border-slate-200">
-                    <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Ou cole o Link / Código do Checklist:</label>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Ou cole o Link / Código recebido:</label>
                     <div class="flex gap-2">
-                        <input type="text" id="login-public-checklist-code" placeholder="Cole o link ou código recebido..." class="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                        <input type="text" id="login-public-checklist-code" placeholder="Cole o link ou código..." class="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
                         <button type="button" onclick="window.app.openPublicChecklistFromInput()" class="bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-xs whitespace-nowrap">
                             Abrir
                         </button>
@@ -268,18 +271,18 @@
         </div>
     </div>
 
-    <!-- TELA DEDICADA: CHECKLIST DE ALUNOS SEM LOGIN (ACESSO INDEPENDENTE PARA 5 PESSOAS) -->
+    <!-- TELA DEDICADA: CONTROLE DO ESTÚDIO & FILA AO VIVO (ASSISTENTES SEM LOGIN — 6 ESTÚDIOS INDEPENDENTES) -->
     <div id="public-checklist-view" class="hidden min-h-screen w-full bg-slate-50 flex flex-col">
         <!-- Sticky Top Header -->
         <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
             <div class="max-w-3xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="bg-teal-600 text-white p-2 rounded-xl shadow-xs flex-shrink-0">
-                        <i data-lucide="list-checks" class="w-5 h-5"></i>
+                        <i data-lucide="camera" class="w-5 h-5"></i>
                     </div>
                     <div class="min-w-0">
-                        <h1 id="pub-chk-title" class="text-sm sm:text-base font-black text-slate-900 truncate leading-tight">Checklist de Alunos</h1>
-                        <p id="pub-chk-subtitle" class="text-[11px] text-slate-500 truncate">Acesso sem login • Marcação independente</p>
+                        <h1 id="pub-chk-title" class="text-sm sm:text-base font-black text-slate-900 truncate leading-tight">Controle do Estúdio</h1>
+                        <p id="pub-chk-subtitle" class="text-[11px] text-slate-500 truncate">Chegada → Início de Foto → Fim de Foto</p>
                     </div>
                 </div>
 
@@ -287,9 +290,12 @@
                     <span id="pub-chk-sync-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
                         <i data-lucide="smartphone" class="w-3 h-3"></i> Local
                     </span>
+                    <button type="button" onclick="window.app.copyCurrentParentQueueLink()" title="Copiar link de acompanhamento da fila para os pais" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold transition">
+                        <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-blue-600"></i> Link Pais
+                    </button>
                     <button type="button" onclick="window.app.openPublicOperatorPicker()" id="pub-chk-operator-pill" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold flex items-center gap-1.5 transition shadow-2xs">
                         <i data-lucide="user-check" class="w-3.5 h-3.5 text-teal-600"></i>
-                        <span id="pub-chk-operator-label" class="max-w-[95px] sm:max-w-[140px] truncate">Escolher Pessoa</span>
+                        <span id="pub-chk-operator-label" class="max-w-[95px] sm:max-w-[140px] truncate">Escolher Estúdio</span>
                     </button>
                     <button type="button" onclick="window.app.exitPublicChecklistMode()" title="Ir para o Login / Painel Admin" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition">
                         <i data-lucide="lock" class="w-4 h-4"></i>
@@ -298,16 +304,21 @@
             </div>
         </header>
 
-        <!-- Corpo Principal -->
+        <!-- Corpo Principal do Assistente no Estúdio -->
         <main class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-12 space-y-4">
-            <!-- Card de Progresso Independente -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <!-- PAINEL AO VIVO DO ESTÚDIO: ATENDENDO AGORA + FILA EM ORDEM DE CHEGADA -->
+            <div id="pub-studio-live-panel" class="space-y-3">
+                <!-- Renderizado dinamicamente: Em Fotos Agora + Fila Atual (#1 Próximo chamado à fila, #2+ Na Mesa) -->
+            </div>
+
+            <!-- Card de Progresso do Estúdio -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                     <div>
                         <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 flex items-center gap-1">
-                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Seu Progresso Individual
+                            <i data-lucide="activity" class="w-3.5 h-3.5"></i> Resumo deste Estúdio
                         </span>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Suas marcações são independentes e não interferem nas outras 5 pessoas.</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Suas marcações são independentes dos outros 5 estúdios e atualizam a fila dos pais em tempo real.</p>
                     </div>
                     <div class="text-right">
                         <span id="pub-chk-percent" class="text-2xl font-black text-teal-700 leading-none">0%</span>
@@ -315,23 +326,28 @@
                 </div>
 
                 <!-- Barra de Progresso -->
-                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200/70 mb-3">
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden border border-slate-200/70 mb-3">
                     <div id="pub-chk-progress-bar" class="bg-gradient-to-r from-teal-500 to-emerald-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
                 </div>
 
-                <!-- Contadores -->
-                <div class="grid grid-cols-3 gap-2 text-center">
+                <!-- 4 Contadores: Total | Na Fila | Em Fotos | Finalizados -->
+                <div class="grid grid-cols-4 gap-2 text-center">
                     <div class="bg-slate-50 rounded-xl p-2 border border-slate-200/70">
                         <span class="text-[10px] font-bold uppercase text-slate-500 block">Total</span>
                         <strong id="pub-chk-stat-total" class="text-base sm:text-lg font-black text-slate-900">0</strong>
                     </div>
-                    <div class="bg-emerald-50 rounded-xl p-2 border border-emerald-200/80">
-                        <span class="text-[10px] font-bold uppercase text-emerald-700 block">Marcados</span>
-                        <strong id="pub-chk-stat-done" class="text-base sm:text-lg font-black text-emerald-700">0</strong>
-                    </div>
                     <div class="bg-amber-50 rounded-xl p-2 border border-amber-200/80">
-                        <span class="text-[10px] font-bold uppercase text-amber-700 block">Faltam</span>
-                        <strong id="pub-chk-stat-pending" class="text-base sm:text-lg font-black text-amber-700">0</strong>
+                        <span class="text-[10px] font-bold uppercase text-amber-700 block">Na Fila</span>
+                        <strong id="pub-chk-stat-queue" class="text-base sm:text-lg font-black text-amber-700">0</strong>
+                    </div>
+                    <div class="bg-blue-50 rounded-xl p-2 border border-blue-200/80">
+                        <span class="text-[10px] font-bold uppercase text-blue-700 block">Em Fotos</span>
+                        <strong id="pub-chk-stat-shooting" class="text-base sm:text-lg font-black text-blue-700">0</strong>
+                    </div>
+                    <div class="bg-emerald-50 rounded-xl p-2 border border-emerald-200/80">
+                        <span class="text-[10px] font-bold uppercase text-emerald-700 block">Finalizados</span>
+                        <strong id="pub-chk-stat-done" class="text-base sm:text-lg font-black text-emerald-700">0</strong>
+                        <span id="pub-chk-stat-pending" class="hidden">0</span>
                     </div>
                 </div>
             </div>
@@ -340,67 +356,73 @@
             <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 space-y-3">
                 <div class="relative">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
-                    <input type="text" id="pub-chk-search" oninput="window.app.setPublicChecklistSearch(this.value)" placeholder="Buscar aluno por nome ou responsável..." class="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                    <input type="text" id="pub-chk-search" oninput="window.app.setPublicChecklistSearch(this.value)" placeholder="Buscar aluno que chegou (nome ou responsável)..." class="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
                     <button type="button" id="pub-chk-search-clear" onclick="window.app.setPublicChecklistSearch('')" class="hidden absolute right-2.5 top-2.5 p-1 text-slate-400 hover:text-slate-700">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-xl text-xs font-bold">
-                        <button type="button" id="pub-filter-all" onclick="window.app.setPublicChecklistFilter('ALL')" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition">Todos</button>
-                        <button type="button" id="pub-filter-pending" onclick="window.app.setPublicChecklistFilter('PENDING')" class="px-3 py-1.5 rounded-lg text-amber-700 hover:text-amber-900 transition">Faltam</button>
-                        <button type="button" id="pub-filter-done" onclick="window.app.setPublicChecklistFilter('DONE')" class="px-3 py-1.5 rounded-lg text-emerald-700 hover:text-emerald-900 transition">Marcados</button>
+                    <div class="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+                        <button type="button" id="pub-filter-all" onclick="window.app.setPublicChecklistFilter('ALL')" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition">Todos</button>
+                        <button type="button" id="pub-filter-pending" onclick="window.app.setPublicChecklistFilter('PENDING')" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Não Chegaram</button>
+                        <button type="button" id="pub-filter-queue" onclick="window.app.setPublicChecklistFilter('QUEUE')" class="px-2.5 py-1.5 rounded-lg text-amber-700 hover:text-amber-900 transition">Na Fila</button>
+                        <button type="button" id="pub-filter-done" onclick="window.app.setPublicChecklistFilter('DONE')" class="px-2.5 py-1.5 rounded-lg text-emerald-700 hover:text-emerald-900 transition">Finalizados</button>
                     </div>
 
                     <div class="flex items-center gap-2">
                         <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer select-none">
                             <input type="checkbox" id="pub-chk-sort-pending" onchange="window.app.togglePublicChecklistSort(this.checked)" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-4 h-4">
-                            <span>Pendentes no topo</span>
+                            <span>Finalizados no final</span>
                         </label>
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                    <button type="button" onclick="window.app.refreshPublicChecklistCloud()" class="text-slate-600 hover:text-teal-700 font-semibold flex items-center gap-1.5 transition">
-                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Atualizar lista
-                    </button>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="window.app.refreshPublicChecklistCloud()" class="text-slate-600 hover:text-teal-700 font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Atualizar lista
+                        </button>
+                        <button type="button" onclick="window.app.copyCurrentParentQueueLink()" class="sm:hidden text-blue-700 hover:text-blue-900 font-bold flex items-center gap-1 transition">
+                            <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Link dos Pais
+                        </button>
+                    </div>
                     <button type="button" onclick="window.app.resetMyPublicChecklist()" class="text-rose-600 hover:text-rose-800 font-semibold flex items-center gap-1.5 transition">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Zerar minhas marcações
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Zerar este estúdio
                     </button>
                 </div>
             </div>
 
-            <!-- Lista de Alunos -->
+            <!-- Lista Completa de Alunos para Marcar Chegada / Início / Fim -->
             <div id="pub-chk-list" class="space-y-2">
                 <!-- Preenchido dinamicamente -->
             </div>
         </main>
 
-        <!-- Modal de Seleção da Pessoa (5 Acessos Independentes) -->
+        <!-- Modal de Seleção do Estúdio / Pessoa (6 Acessos Independentes) -->
         <div id="pub-chk-picker-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
             <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 p-6">
                 <div class="flex justify-between items-start mb-4">
                     <div>
                         <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 flex items-center gap-1">
-                            <i data-lucide="users" class="w-3.5 h-3.5"></i> Acesso Simultâneo Independente
+                            <i data-lucide="users" class="w-3.5 h-3.5"></i> 6 Estúdios / Assistentes Independentes
                         </span>
-                        <h2 class="text-lg font-black text-slate-900 mt-0.5">Quem está fazendo o checklist?</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Selecione seu acesso para manter suas marcações separadas dos outros colegas.</p>
+                        <h2 class="text-lg font-black text-slate-900 mt-0.5">Qual estúdio você está operando?</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Selecione seu acesso para controlar a fila e fotos deste estúdio separadamente.</p>
                     </div>
                     <button type="button" id="pub-picker-close-btn" onclick="window.app.closePublicOperatorPicker()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
 
-                <div id="pub-chk-picker-slots" class="space-y-2 mb-4">
-                    <!-- 5 Slots renderizados dinamicamente -->
+                <div id="pub-chk-picker-slots" class="space-y-2 mb-4 max-h-72 overflow-y-auto pr-0.5">
+                    <!-- 6 Slots renderizados dinamicamente -->
                 </div>
 
                 <div class="pt-3 border-t border-slate-200">
                     <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Ou entrar com nome personalizado (acesso exclusivo):</label>
                     <div class="flex gap-2">
-                        <input type="text" id="pub-custom-operator-name" placeholder="Ex: Maria (Apoio)" class="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                        <input type="text" id="pub-custom-operator-name" placeholder="Ex: Estúdio Extra" class="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
                         <button type="button" onclick="window.app.selectCustomPublicOperator()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">
                             Entrar
                         </button>
@@ -408,6 +430,105 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- MÓDULO DOS PAIS: ACOMPANHAMENTO DA FILA AO VIVO & NOTIFICAÇÃO NO CELULAR (SEM LOGIN) -->
+    <div id="parent-queue-view" class="hidden min-h-screen w-full bg-gradient-to-b from-slate-50 to-blue-50/40 flex flex-col">
+        <!-- Header Fixo dos Pais -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
+            <div class="max-w-2xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="bg-blue-600 text-white p-2 rounded-xl shadow-xs flex-shrink-0">
+                        <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="parent-q-title" class="text-sm sm:text-base font-black text-slate-900 truncate leading-tight">Fila das Fotos ao Vivo</h1>
+                        <p id="parent-q-subtitle" class="text-[11px] text-slate-500 truncate">Acompanhe da sua mesa • Wilkson Fotografias</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <button type="button" id="parent-q-change-child-btn" onclick="window.app.clearSelectedParentChild()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 transition">
+                        <i data-lucide="repeat" class="w-3.5 h-3.5"></i> Trocar Filho
+                    </button>
+                    <button type="button" onclick="window.app.exitParentQueueMode()" title="Voltar à Tela Inicial" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 w-full max-w-2xl mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-12 space-y-4">
+            <!-- Passo 1: Seleção do Nome do Filho(a) -->
+            <div id="parent-q-select-child-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                <div class="text-center space-y-1.5">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-lg font-black text-slate-900">Selecione o nome do seu filho(a)</h2>
+                    <p class="text-xs text-slate-500 max-w-md mx-auto">
+                        Aguarde confortavelmente na sua mesa! Você verá sua posição em tempo real e receberá um <strong>aviso no celular</strong> assim que for o próximo a ir para a fila.
+                    </p>
+                </div>
+
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                    <input type="text" id="parent-q-child-search" oninput="window.app.filterParentChildList(this.value)" placeholder="Digite o nome do aluno..." class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                </div>
+
+                <div id="parent-q-child-list" class="space-y-2 max-h-[55vh] overflow-y-auto pr-0.5">
+                    <p class="text-xs text-slate-400 text-center py-6 italic">Carregando lista de alunos...</p>
+                </div>
+            </div>
+
+            <!-- Passo 2: Painel de Acompanhamento ao Vivo do Filho Selecionado -->
+            <div id="parent-q-dashboard" class="hidden space-y-4">
+                <!-- Banner de Ativação de Alerta Sonoro + Notificação Push -->
+                <div id="parent-q-notif-banner" class="bg-indigo-600 text-white rounded-2xl p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="p-2 bg-white/15 rounded-xl flex-shrink-0">
+                            <i data-lucide="bell-ring" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-black leading-tight">Ative o aviso no seu celular</p>
+                            <p class="text-xs text-indigo-100 mt-0.5">Toque no botão para receber notificação, som e vibração quando for a sua vez de ir para a fila.</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="window.app.enableParentNotifications()" class="bg-white hover:bg-indigo-50 text-indigo-700 font-black text-xs px-4 py-2.5 rounded-xl shadow-xs transition whitespace-nowrap flex items-center justify-center gap-1.5">
+                        <i data-lucide="volume-2" class="w-4 h-4"></i> Ativar Alertas
+                    </button>
+                </div>
+
+                <!-- Card de Status Principal do Filho (Chamado / Em Fotos / Na Mesa / Aguardando) -->
+                <div id="parent-q-status-hero"></div>
+
+                <!-- Progresso do Filho nos Estúdios -->
+                <div id="parent-q-child-studios-card" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i> Andamento por Estúdio
+                        </h3>
+                        <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Ao vivo
+                        </span>
+                    </div>
+                    <div id="parent-q-child-studios-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <!-- Visão Transparente da Fila em Tempo Real -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                                <i data-lucide="list-ordered" class="w-4 h-4 text-teal-600"></i> Fila Ao Vivo nos Estúdios
+                            </h3>
+                            <p class="text-[11px] text-slate-500">Veja quem está fazendo fotos agora e a ordem exata da fila</p>
+                        </div>
+                    </div>
+                    <div id="parent-q-studio-tabs" class="flex flex-wrap gap-1.5"></div>
+                    <div id="parent-q-live-queue-detail" class="space-y-2.5 pt-1"></div>
+                </div>
+            </div>
+        </main>
     </div>
 
     <!-- MODAL ADMIN: DETALHES DAS MARCAÇÕES DE UM OPERADOR DO CHECKLIST SEM LOGIN -->
@@ -1974,35 +2095,35 @@
                                 </div>
                             </div>
 
-                            <!-- 6 Pessoas / Acessos Independentes -->
+                            <!-- 6 Estúdios / Acessos Independentes -->
                             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
                                 <label class="block text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
-                                    <i data-lucide="users" class="w-4 h-4 text-teal-600"></i> Identificação das 6 Pessoas (Cada acesso marca de forma independente):
+                                    <i data-lucide="camera" class="w-4 h-4 text-teal-600"></i> Identificação dos 6 Estúdios / Assistentes (Cada estúdio tem fila independente):
                                 </label>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
                                     <div>
-                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 1</span>
-                                        <input type="text" id="pub-admin-op-1" value="Pessoa 1" placeholder="Ex: Fotógrafo 1" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Estúdio 1</span>
+                                        <input type="text" id="pub-admin-op-1" value="Estúdio 1" placeholder="Ex: Beca / Capelo" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
                                     </div>
                                     <div>
-                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 2</span>
-                                        <input type="text" id="pub-admin-op-2" value="Pessoa 2" placeholder="Ex: Fotógrafo 2" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Estúdio 2</span>
+                                        <input type="text" id="pub-admin-op-2" value="Estúdio 2" placeholder="Ex: Família" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
                                     </div>
                                     <div>
-                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 3</span>
-                                        <input type="text" id="pub-admin-op-3" value="Pessoa 3" placeholder="Ex: Assistente 1" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Estúdio 3</span>
+                                        <input type="text" id="pub-admin-op-3" value="Estúdio 3" placeholder="Ex: Cenário 3" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
                                     </div>
                                     <div>
-                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 4</span>
-                                        <input type="text" id="pub-admin-op-4" value="Pessoa 4" placeholder="Ex: Assistente 2" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Estúdio 4</span>
+                                        <input type="text" id="pub-admin-op-4" value="Estúdio 4" placeholder="Ex: Cenário 4" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
                                     </div>
                                     <div>
-                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 5</span>
-                                        <input type="text" id="pub-admin-op-5" value="Pessoa 5" placeholder="Ex: Recepção" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Estúdio 5</span>
+                                        <input type="text" id="pub-admin-op-5" value="Estúdio 5" placeholder="Ex: Cenário 5" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
                                     </div>
                                     <div>
-                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Pessoa 6</span>
-                                        <input type="text" id="pub-admin-op-6" value="Pessoa 6" placeholder="Ex: Coordenação" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Estúdio 6</span>
+                                        <input type="text" id="pub-admin-op-6" value="Estúdio 6" placeholder="Ex: Cenário 6" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-teal-500">
                                     </div>
                                 </div>
                             </div>
@@ -2440,31 +2561,89 @@
             let currentDiplomaAlunoId = null;
             let currentDiplomaTurmaId = 'ALL';
 
-            // Estado do Checklist Público (Sem Login — 6 Pessoas Independentes)
-            const DEFAULT_PUBLIC_OPERATORS = ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4', 'Pessoa 5', 'Pessoa 6'];
+            // Estado do Checklist Público / Fila dos Estúdios (Sem Login — 6 Estúdios Independentes)
+            const DEFAULT_PUBLIC_OPERATORS = ['Estúdio 1', 'Estúdio 2', 'Estúdio 3', 'Estúdio 4', 'Estúdio 5', 'Estúdio 6'];
             function normalizePublicOperators(ops) {
                 if (!Array.isArray(ops)) return [...DEFAULT_PUBLIC_OPERATORS];
                 return DEFAULT_PUBLIC_OPERATORS.map((def, i) => (ops[i] && String(ops[i]).trim()) ? String(ops[i]).trim() : def);
             }
+            function getStudentQueueStatus(entry) {
+                if (!entry) return 'PENDENTE';
+                if (entry.status) return entry.status; // 'NA_FILA' | 'EM_FOTOS' | 'FINALIZADO'
+                if (entry.checked) return 'FINALIZADO'; // compatibilidade retroativa
+                return 'PENDENTE';
+            }
+            function getStudioQueueSummary(checks, alunos) {
+                const map = checks || {};
+                const list = Array.isArray(alunos) ? alunos : [];
+                const inPhoto = [];
+                const inQueue = [];
+                const finished = [];
+                const durations = [];
+
+                list.forEach(a => {
+                    const entry = map[a.id];
+                    const st = getStudentQueueStatus(entry);
+                    if (st === 'EM_FOTOS') {
+                        inPhoto.push({ aluno: a, entry });
+                    } else if (st === 'NA_FILA') {
+                        inQueue.push({ aluno: a, entry });
+                    } else if (st === 'FINALIZADO') {
+                        finished.push({ aluno: a, entry });
+                        if (entry && entry.startedAtMs && entry.finishedAtMs && entry.finishedAtMs > entry.startedAtMs) {
+                            const mins = (entry.finishedAtMs - entry.startedAtMs) / 60000;
+                            if (mins >= 0.5 && mins <= 30) durations.push(mins);
+                        }
+                    }
+                });
+
+                inPhoto.sort((x, y) => (x.entry?.startedAtMs || 0) - (y.entry?.startedAtMs || 0));
+                inQueue.sort((x, y) => (x.entry?.queueEnteredAtMs || 0) - (y.entry?.queueEnteredAtMs || 0));
+                const avgMin = durations.length > 0
+                    ? Math.max(1, Math.round(durations.reduce((a, b) => a + b, 0) / durations.length))
+                    : 4;
+
+                return { inPhoto, inQueue, finished, avgMin };
+            }
+
             let isPublicChecklistMode = false;
+            let isParentQueueMode = false;
+            let loginPublicTabMode = 'checklist'; // 'checklist' | 'fila'
             let adminSelectedPublicChecklistId = null;
             let unsubscribePublicDoc = null;
             let unsubscribePublicOp = null;
             let unsubscribeAdminPublicOps = null;
+            let unsubscribeParentDoc = null;
+            let unsubscribeParentOps = null;
             let adminPublicOperatorsMap = {}; // { op_1: { operatorName, checks, totalMarcados, updatedAt }, ... }
             let publicChecklistState = {
                 shareId: null,
-                titulo: 'Checklist de Alunos',
+                titulo: 'Controle do Estúdio',
                 turmaNome: '',
                 alunos: [],
                 operators: [...DEFAULT_PUBLIC_OPERATORS],
                 operatorKey: null,
                 operatorName: null,
-                checks: {}, // { [alunoId]: { checked: true, at: '14:30' } }
+                checks: {},
                 search: '',
-                filter: 'ALL', // 'ALL' | 'PENDING' | 'DONE'
+                filter: 'ALL', // 'ALL' | 'PENDING' | 'QUEUE' | 'DONE'
                 sortPendingFirst: false,
                 cloudConnected: false
+            };
+            let parentQueueState = {
+                shareId: null,
+                titulo: 'Fila das Fotos ao Vivo',
+                turmaNome: '',
+                alunos: [],
+                operators: [...DEFAULT_PUBLIC_OPERATORS],
+                studiosMap: {}, // { op_1: { operatorName, checks, ... }, ... }
+                selectedChildId: null,
+                childSearch: '',
+                activeStudioTab: 'op_1',
+                alertsEnabled: false,
+                audioCtx: null,
+                notifiedTokens: {},
+                acknowledgedTokens: {}
             };
 
             function encodePublicPayload(obj) {
@@ -2708,7 +2887,7 @@
 
                 if (user) {
                     userId = user.uid;
-                    if (!isPublicChecklistMode) {
+                    if (!isPublicChecklistMode && !isParentQueueMode) {
                         loginOverlay.classList.add('hidden');
                         appContainer.classList.remove('hidden');
                         appContainer.classList.add('flex');
@@ -2719,7 +2898,7 @@
                     setupRealtimeListeners();
                 } else {
                     userId = null;
-                    if (!isPublicChecklistMode) {
+                    if (!isPublicChecklistMode && !isParentQueueMode) {
                         loginOverlay.classList.remove('hidden');
                         appContainer.classList.add('hidden');
                         appContainer.classList.remove('flex');
@@ -7481,30 +7660,65 @@ WhatsApp: (81) 98845-6625`;
                         printWindow.print();
                     }, 500);
                 },
-                // --- CHECKLIST PÚBLICO SEM LOGIN (5 PESSOAS INDEPENDENTES) ---
+                // --- CHECKLIST / FILA DOS ESTÚDIOS SEM LOGIN (6 ESTÚDIOS + MÓDULO DOS PAIS) ---
                 switchLoginTab: (tab) => {
                     const form = document.getElementById('login-form');
                     const pubPanel = document.getElementById('login-public-checklist-panel');
                     const tabAdmin = document.getElementById('login-tab-admin');
                     const tabChk = document.getElementById('login-tab-checklist');
-                    if (tab === 'checklist') {
+                    const tabFila = document.getElementById('login-tab-fila');
+                    const infoBox = document.getElementById('login-public-info-box');
+                    const listTitle = document.getElementById('login-public-list-title');
+
+                    const inactiveCls = 'py-2 px-2 rounded-lg text-slate-600 hover:text-slate-900 text-[11px] font-semibold flex items-center justify-center gap-1 transition';
+                    if (tabAdmin) tabAdmin.className = inactiveCls;
+                    if (tabChk) tabChk.className = inactiveCls;
+                    if (tabFila) tabFila.className = inactiveCls;
+
+                    if (tab === 'checklist' || tab === 'fila') {
+                        loginPublicTabMode = tab;
                         if (form) form.classList.add('hidden');
                         if (pubPanel) pubPanel.classList.remove('hidden');
-                        if (tabAdmin) tabAdmin.className = 'py-2 px-3 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition';
-                        if (tabChk) tabChk.className = 'py-2 px-3 rounded-lg bg-white text-teal-800 shadow-xs text-xs font-bold flex items-center justify-center gap-1.5 transition';
+
+                        if (tab === 'fila') {
+                            if (tabFila) tabFila.className = 'py-2 px-2 rounded-lg bg-white text-blue-800 shadow-xs text-[11px] font-bold flex items-center justify-center gap-1 transition';
+                            if (infoBox) {
+                                infoBox.className = 'p-3 bg-blue-50/80 border border-blue-200 rounded-xl text-xs text-blue-900';
+                                infoBox.innerHTML = `
+                                    <p class="font-bold flex items-center gap-1.5">
+                                        <i data-lucide="bell-ring" class="w-4 h-4 text-blue-600"></i> Acompanhamento da Fila (Pais)
+                                    </p>
+                                    <p class="text-[11px] text-blue-800 mt-1">
+                                        Aguarde na sua mesa! Escolha o nome do seu filho(a) para acompanhar a ordem da fila e receber aviso quando for sua vez.
+                                    </p>`;
+                            }
+                            if (listTitle) listTitle.innerText = 'Escolha a Formatura / Evento';
+                        } else {
+                            if (tabChk) tabChk.className = 'py-2 px-2 rounded-lg bg-white text-teal-800 shadow-xs text-[11px] font-bold flex items-center justify-center gap-1 transition';
+                            if (infoBox) {
+                                infoBox.className = 'p-3 bg-teal-50/80 border border-teal-200 rounded-xl text-xs text-teal-900';
+                                infoBox.innerHTML = `
+                                    <p class="font-bold flex items-center gap-1.5">
+                                        <i data-lucide="camera" class="w-4 h-4 text-teal-600"></i> Controle dos Estúdios (Equipe)
+                                    </p>
+                                    <p class="text-[11px] text-teal-800 mt-1">
+                                        Assistentes registram <strong>chegada à fila, início e fim das fotos</strong> em tempo real nos 6 estúdios independentes.
+                                    </p>`;
+                            }
+                            if (listTitle) listTitle.innerText = 'Estúdios / Checklists Disponíveis';
+                        }
                         window.app.loadAvailablePublicChecklists();
                     } else {
                         if (form) form.classList.remove('hidden');
                         if (pubPanel) pubPanel.classList.add('hidden');
-                        if (tabAdmin) tabAdmin.className = 'py-2 px-3 rounded-lg bg-white text-slate-900 shadow-xs text-xs font-bold flex items-center justify-center gap-1.5 transition';
-                        if (tabChk) tabChk.className = 'py-2 px-3 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition';
+                        if (tabAdmin) tabAdmin.className = 'py-2 px-2 rounded-lg bg-white text-slate-900 shadow-xs text-[11px] font-bold flex items-center justify-center gap-1 transition';
                     }
                     lucide.createIcons();
                 },
                 loadAvailablePublicChecklists: async () => {
                     const listEl = document.getElementById('login-public-checklists-list');
                     if (!listEl) return;
-                    listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4 italic">Buscando checklists disponíveis...</p>';
+                    listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4 italic">Buscando sessões disponíveis...</p>';
 
                     const mergedMap = new Map();
 
@@ -7537,8 +7751,8 @@ WhatsApp: (81) 98845-6625`;
                     if (items.length === 0) {
                         listEl.innerHTML = `
                             <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl text-center space-y-1.5">
-                                <p class="text-xs font-semibold text-slate-700">Nenhum checklist salvo neste aparelho ainda.</p>
-                                <p class="text-[11px] text-slate-500">Peça ao organizador o <strong>link do checklist</strong> ou cole o link no campo abaixo.</p>
+                                <p class="text-xs font-semibold text-slate-700">Nenhuma sessão encontrada ainda.</p>
+                                <p class="text-[11px] text-slate-500">Peça ao organizador o <strong>link de acesso</strong> ou cole o código no campo abaixo.</p>
                             </div>`;
                         return;
                     }
@@ -7550,15 +7764,25 @@ WhatsApp: (81) 98845-6625`;
                         localStorage.setItem('formatura_pub_cache_list_v1', JSON.stringify(cacheObj));
                     } catch (e) {}
 
+                    const isFilaTab = loginPublicTabMode === 'fila';
                     listEl.innerHTML = items.map(chk => {
                         const qtd = Array.isArray(chk.alunos) ? chk.alunos.length : 0;
+                        const clickAction = isFilaTab
+                            ? `window.app.enterParentQueueMode({ shareId: '${escapeHtmlSimple(chk.id)}' })`
+                            : `window.app.enterPublicChecklistMode({ shareId: '${escapeHtmlSimple(chk.id)}' })`;
+                        const badgeCls = isFilaTab
+                            ? 'bg-blue-100 text-blue-800 group-hover:bg-blue-600 group-hover:text-white'
+                            : 'bg-teal-100 text-teal-800 group-hover:bg-teal-600 group-hover:text-white';
+                        const hoverCls = isFilaTab
+                            ? 'hover:bg-blue-50/70 hover:border-blue-300'
+                            : 'hover:bg-teal-50/70 hover:border-teal-300';
                         return `
-                        <button type="button" onclick="window.app.enterPublicChecklistMode({ shareId: '${escapeHtmlSimple(chk.id)}' })" class="w-full text-left p-3 bg-white hover:bg-teal-50/70 border border-slate-200 hover:border-teal-300 rounded-xl transition flex items-center justify-between gap-2 shadow-2xs group">
+                        <button type="button" onclick="${clickAction}" class="w-full text-left p-3 bg-white ${hoverCls} border border-slate-200 rounded-xl transition flex items-center justify-between gap-2 shadow-2xs group">
                             <div class="min-w-0">
-                                <p class="text-xs font-bold text-slate-900 group-hover:text-teal-900 truncate">${escapeHtmlSimple(chk.titulo || 'Checklist de Alunos')}</p>
+                                <p class="text-xs font-bold text-slate-900 truncate">${escapeHtmlSimple(chk.titulo || 'Formatura')}</p>
                                 <p class="text-[11px] text-slate-500 truncate">${escapeHtmlSimple(chk.turmaNome || 'Turma Geral')} • ${qtd} aluno(s)</p>
                             </div>
-                            <span class="px-2.5 py-1 bg-teal-100 text-teal-800 rounded-lg text-[11px] font-bold flex-shrink-0 group-hover:bg-teal-600 group-hover:text-white transition">Abrir →</span>
+                            <span class="px-2.5 py-1 ${badgeCls} rounded-lg text-[11px] font-bold flex-shrink-0 transition">${isFilaTab ? 'Ver Fila →' : 'Abrir →'}</span>
                         </button>`;
                     }).join('');
                     lucide.createIcons();
@@ -7568,28 +7792,37 @@ WhatsApp: (81) 98845-6625`;
                     if (!input) return;
                     const raw = input.value.trim();
                     if (!raw) {
-                        alert('Cole o link ou código do checklist para abrir.');
+                        alert('Cole o link ou código para abrir.');
                         return;
                     }
 
                     let shareId = null;
+                    let filaId = null;
                     let pessoaParam = null;
                     let encodedData = null;
 
                     try {
-                        if (raw.includes('http://') || raw.includes('https://') || raw.includes('?checklist=') || raw.includes('#d=')) {
+                        if (raw.includes('http://') || raw.includes('https://') || raw.includes('?checklist=') || raw.includes('?fila=') || raw.includes('#d=')) {
                             const fakeBase = raw.startsWith('http') ? raw : ('https://local/' + raw.replace(/^\/+/, ''));
                             const urlObj = new URL(fakeBase);
+                            filaId = urlObj.searchParams.get('fila');
                             shareId = urlObj.searchParams.get('checklist');
                             pessoaParam = urlObj.searchParams.get('p') || urlObj.searchParams.get('pessoa');
                             if (urlObj.hash && urlObj.hash.includes('d=')) {
                                 encodedData = urlObj.hash.split('d=')[1].split('&')[0];
                             }
                         } else {
-                            shareId = raw;
+                            if (loginPublicTabMode === 'fila') filaId = raw;
+                            else shareId = raw;
                         }
                     } catch (e) {
-                        shareId = raw;
+                        if (loginPublicTabMode === 'fila') filaId = raw;
+                        else shareId = raw;
+                    }
+
+                    if (filaId) {
+                        window.app.enterParentQueueMode({ shareId: filaId });
+                        return;
                     }
 
                     if (!shareId && !encodedData) {
@@ -7601,17 +7834,22 @@ WhatsApp: (81) 98845-6625`;
                 },
                 enterPublicChecklistMode: async ({ shareId = null, encodedData = null, pessoaParam = null } = {}) => {
                     isPublicChecklistMode = true;
+                    isParentQueueMode = false;
 
                     // Parar listeners públicos anteriores
                     if (unsubscribePublicDoc) { unsubscribePublicDoc(); unsubscribePublicDoc = null; }
                     if (unsubscribePublicOp) { unsubscribePublicOp(); unsubscribePublicOp = null; }
+                    if (unsubscribeParentDoc) { unsubscribeParentDoc(); unsubscribeParentDoc = null; }
+                    if (unsubscribeParentOps) { unsubscribeParentOps(); unsubscribeParentOps = null; }
 
-                    // Mostrar tela pública e ocultar login / app admin
+                    // Mostrar tela pública do assistente e ocultar login / app admin / tela pais
                     const loginOverlay = document.getElementById('login-overlay');
                     const appContainer = document.getElementById('app-container');
                     const pubView = document.getElementById('public-checklist-view');
+                    const parentView = document.getElementById('parent-queue-view');
                     if (loginOverlay) loginOverlay.classList.add('hidden');
                     if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); }
+                    if (parentView) parentView.classList.add('hidden');
                     if (pubView) pubView.classList.remove('hidden');
 
                     let loadedData = null;
@@ -7941,23 +8179,156 @@ WhatsApp: (81) 98845-6625`;
                     }
                 },
                 togglePublicStudentCheck: (alunoId) => {
+                    // Avança o ciclo natural: PENDENTE -> NA_FILA -> EM_FOTOS -> FINALIZADO
+                    const current = publicChecklistState.checks[alunoId];
+                    const st = getStudentQueueStatus(current);
+                    if (st === 'PENDENTE') {
+                        window.app.setStudentArrivedInQueue(alunoId);
+                    } else if (st === 'NA_FILA') {
+                        window.app.startStudentPhotos(alunoId);
+                    } else if (st === 'EM_FOTOS') {
+                        window.app.finishStudentPhotos(alunoId);
+                    } else {
+                        window.app.resetStudentQueueStatus(alunoId);
+                    }
+                },
+                setStudentArrivedInQueue: (alunoId) => {
                     if (!publicChecklistState.shareId) return;
                     if (!publicChecklistState.operatorKey) {
                         window.app.openPublicOperatorPicker(true);
                         return;
                     }
+                    const now = Date.now();
+                    const hora = new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                    // Verifica se já existe alguém na fila antes dele
+                    const beforeSummary = getStudioQueueSummary(publicChecklistState.checks, publicChecklistState.alunos);
+                    const isFirstInQueue = beforeSummary.inQueue.length === 0;
 
-                    const current = publicChecklistState.checks[alunoId];
-                    if (current && current.checked) {
-                        delete publicChecklistState.checks[alunoId];
-                    } else {
-                        const now = new Date();
-                        const hora = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                        publicChecklistState.checks[alunoId] = { checked: true, at: hora };
+                    publicChecklistState.checks[alunoId] = {
+                        status: 'NA_FILA',
+                        checked: false,
+                        at: hora,
+                        queueEnteredAt: hora,
+                        queueEnteredAtMs: now,
+                        calledAtMs: isFirstInQueue ? now : 0,
+                        startedAt: null,
+                        startedAtMs: null,
+                        finishedAt: null,
+                        finishedAtMs: null
+                    };
+                    persistPublicOperatorChecks();
+                    renderPublicChecklistUI();
+                },
+                startStudentPhotos: (alunoId) => {
+                    if (!publicChecklistState.shareId) return;
+                    if (!publicChecklistState.operatorKey) {
+                        window.app.openPublicOperatorPicker(true);
+                        return;
+                    }
+                    const now = Date.now();
+                    const hora = new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                    const prev = publicChecklistState.checks[alunoId] || {};
+
+                    publicChecklistState.checks[alunoId] = {
+                        ...prev,
+                        status: 'EM_FOTOS',
+                        checked: false,
+                        at: hora,
+                        queueEnteredAt: prev.queueEnteredAt || hora,
+                        queueEnteredAtMs: prev.queueEnteredAtMs || now,
+                        startedAt: hora,
+                        startedAtMs: now,
+                        finishedAt: null,
+                        finishedAtMs: null
+                    };
+
+                    // Chama automaticamente o novo #1 da fila (para que apenas 1 família fique na fila!)
+                    const afterSummary = getStudioQueueSummary(publicChecklistState.checks, publicChecklistState.alunos);
+                    if (afterSummary.inQueue.length > 0) {
+                        const nextAlunoId = afterSummary.inQueue[0].aluno.id;
+                        if (publicChecklistState.checks[nextAlunoId] && !publicChecklistState.checks[nextAlunoId].calledAtMs) {
+                            publicChecklistState.checks[nextAlunoId].calledAtMs = now;
+                        }
                     }
 
                     persistPublicOperatorChecks();
                     renderPublicChecklistUI();
+                },
+                finishStudentPhotos: (alunoId) => {
+                    if (!publicChecklistState.shareId) return;
+                    if (!publicChecklistState.operatorKey) {
+                        window.app.openPublicOperatorPicker(true);
+                        return;
+                    }
+                    const now = Date.now();
+                    const hora = new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                    const prev = publicChecklistState.checks[alunoId] || {};
+
+                    publicChecklistState.checks[alunoId] = {
+                        ...prev,
+                        status: 'FINALIZADO',
+                        checked: true,
+                        at: hora,
+                        queueEnteredAt: prev.queueEnteredAt || hora,
+                        queueEnteredAtMs: prev.queueEnteredAtMs || now,
+                        startedAt: prev.startedAt || hora,
+                        startedAtMs: prev.startedAtMs || now,
+                        finishedAt: hora,
+                        finishedAtMs: now
+                    };
+
+                    // Garante que o próximo (#1) da fila receba a chamada imediatamente
+                    const afterSummary = getStudioQueueSummary(publicChecklistState.checks, publicChecklistState.alunos);
+                    if (afterSummary.inQueue.length > 0) {
+                        const nextAlunoId = afterSummary.inQueue[0].aluno.id;
+                        if (publicChecklistState.checks[nextAlunoId]) {
+                            publicChecklistState.checks[nextAlunoId].calledAtMs = now;
+                        }
+                    }
+
+                    persistPublicOperatorChecks();
+                    renderPublicChecklistUI();
+                },
+                pingNextStudentInQueue: (alunoId) => {
+                    if (!publicChecklistState.shareId || !publicChecklistState.operatorKey) return;
+                    const entry = publicChecklistState.checks[alunoId];
+                    if (!entry || getStudentQueueStatus(entry) !== 'NA_FILA') return;
+                    entry.calledAtMs = Date.now();
+                    persistPublicOperatorChecks();
+                    renderPublicChecklistUI();
+                    const aluno = publicChecklistState.alunos.find(a => a.id === alunoId);
+                    alert(`🔔 Alerta reenviado para o celular do responsável de ${aluno ? aluno.nome : 'aluno'}!`);
+                },
+                resetStudentQueueStatus: (alunoId) => {
+                    if (!publicChecklistState.shareId || !publicChecklistState.operatorKey) return;
+                    const entry = publicChecklistState.checks[alunoId];
+                    if (!entry) return;
+                    const st = getStudentQueueStatus(entry);
+                    if (st === 'FINALIZADO' && !confirm('Reabrir este aluno como pendente neste estúdio?')) {
+                        return;
+                    }
+                    delete publicChecklistState.checks[alunoId];
+
+                    // Atualiza chamada do novo #1 se necessário
+                    const afterSummary = getStudioQueueSummary(publicChecklistState.checks, publicChecklistState.alunos);
+                    if (afterSummary.inQueue.length > 0) {
+                        const nextAlunoId = afterSummary.inQueue[0].aluno.id;
+                        if (publicChecklistState.checks[nextAlunoId] && !publicChecklistState.checks[nextAlunoId].calledAtMs) {
+                            publicChecklistState.checks[nextAlunoId].calledAtMs = Date.now();
+                        }
+                    }
+
+                    persistPublicOperatorChecks();
+                    renderPublicChecklistUI();
+                },
+                copyCurrentParentQueueLink: () => {
+                    if (!publicChecklistState.shareId) return;
+                    const url = buildParentQueueShareUrl(publicChecklistState.shareId);
+                    navigator.clipboard.writeText(url).then(() => {
+                        alert(`✅ Link da Fila dos Pais copiado!\n\n${url}\n\nOs pais acessam sem login, escolhem o nome do filho e recebem notificação quando for a vez.`);
+                    }).catch(() => {
+                        prompt('Copie o link dos pais:', url);
+                    });
                 },
                 setPublicChecklistSearch: (val) => {
                     publicChecklistState.search = (val || '').trim();
@@ -7996,12 +8367,308 @@ WhatsApp: (81) 98845-6625`;
                 },
                 resetMyPublicChecklist: () => {
                     if (!publicChecklistState.operatorKey) return;
-                    const opLabel = publicChecklistState.operatorName || 'seu acesso';
-                    if (confirm(`Deseja zerar APENAS as suas marcações (${opLabel})?\n\nAs marcações das outras pessoas NÃO serão afetadas.`)) {
+                    const opLabel = publicChecklistState.operatorName || 'este estúdio';
+                    if (confirm(`Deseja zerar APENAS a fila e as marcações de "${opLabel}"?\n\nOs outros 5 estúdios NÃO serão afetados.`)) {
                         publicChecklistState.checks = {};
                         persistPublicOperatorChecks();
                         renderPublicChecklistUI();
                     }
+                },
+                // --- MÓDULO DOS PAIS: ACOMPANHAMENTO DA FILA AO VIVO + NOTIFICAÇÕES ---
+                enterParentQueueMode: async ({ shareId = null } = {}) => {
+                    isParentQueueMode = true;
+                    isPublicChecklistMode = false;
+
+                    if (unsubscribePublicDoc) { unsubscribePublicDoc(); unsubscribePublicDoc = null; }
+                    if (unsubscribePublicOp) { unsubscribePublicOp(); unsubscribePublicOp = null; }
+                    if (unsubscribeParentDoc) { unsubscribeParentDoc(); unsubscribeParentDoc = null; }
+                    if (unsubscribeParentOps) { unsubscribeParentOps(); unsubscribeParentOps = null; }
+
+                    const loginOverlay = document.getElementById('login-overlay');
+                    const appContainer = document.getElementById('app-container');
+                    const pubView = document.getElementById('public-checklist-view');
+                    const parentView = document.getElementById('parent-queue-view');
+                    if (loginOverlay) loginOverlay.classList.add('hidden');
+                    if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); }
+                    if (pubView) pubView.classList.add('hidden');
+                    if (parentView) parentView.classList.remove('hidden');
+
+                    parentQueueState.shareId = shareId;
+                    parentQueueState.studiosMap = {};
+                    parentQueueState.childSearch = '';
+                    parentQueueState.notifiedTokens = {};
+                    parentQueueState.acknowledgedTokens = {};
+
+                    let loadedData = null;
+                    let permissionBlocked = false;
+
+                    if (shareId) {
+                        try {
+                            const snap = await getDoc(doc(db, 'public_checklists', shareId));
+                            if (snap.exists()) {
+                                const d = snap.data();
+                                loadedData = {
+                                    id: snap.id,
+                                    titulo: d.titulo || 'Fila das Fotos ao Vivo',
+                                    turmaNome: d.turmaNome || 'Turma Geral',
+                                    operators: normalizePublicOperators(d.operators),
+                                    alunos: Array.isArray(d.alunos) ? d.alunos : []
+                                };
+                            }
+                        } catch (err) {
+                            if (err && (err.code === 'permission-denied' || String(err).includes('permission'))) {
+                                permissionBlocked = true;
+                            }
+                        }
+                    }
+
+                    if (!loadedData && shareId) {
+                        try {
+                            const rawCache = localStorage.getItem('formatura_pub_cache_list_v1');
+                            if (rawCache) {
+                                const cacheObj = JSON.parse(rawCache);
+                                if (cacheObj && cacheObj[shareId]) {
+                                    loadedData = {
+                                        ...cacheObj[shareId],
+                                        operators: normalizePublicOperators(cacheObj[shareId].operators)
+                                    };
+                                }
+                            }
+                        } catch (e) {}
+                    }
+
+                    if (!loadedData) {
+                        document.getElementById('parent-q-title').innerText = permissionBlocked ? 'Acesso pendente no Firebase' : 'Fila não encontrada';
+                        document.getElementById('parent-q-subtitle').innerText = 'Verifique o link com a equipe de fotografia.';
+                        document.getElementById('parent-q-select-child-card').classList.remove('hidden');
+                        document.getElementById('parent-q-dashboard').classList.add('hidden');
+                        document.getElementById('parent-q-child-list').innerHTML = `
+                            <div class="p-6 text-center space-y-3 bg-slate-50 rounded-xl border border-slate-200">
+                                <p class="text-sm font-bold text-slate-800">${permissionBlocked ? 'Permissão pública pendente no Firebase' : 'Não foi possível carregar esta fila.'}</p>
+                                <p class="text-xs text-slate-500">Peça o link atualizado à equipe da Wilkson Fotografias.</p>
+                                <button type="button" onclick="window.app.exitParentQueueMode()" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold">Voltar</button>
+                            </div>`;
+                        lucide.createIcons();
+                        return;
+                    }
+
+                    parentQueueState.titulo = loadedData.titulo;
+                    parentQueueState.turmaNome = loadedData.turmaNome;
+                    parentQueueState.operators = normalizePublicOperators(loadedData.operators);
+                    parentQueueState.alunos = [...loadedData.alunos].sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+                    parentQueueState.activeStudioTab = 'op_1';
+
+                    // Recupera filho já selecionado anteriormente neste celular
+                    try {
+                        const savedChildId = localStorage.getItem(`formatura_parent_child__${shareId}`);
+                        if (savedChildId && parentQueueState.alunos.some(a => a.id === savedChildId)) {
+                            parentQueueState.selectedChildId = savedChildId;
+                        } else {
+                            parentQueueState.selectedChildId = null;
+                        }
+                    } catch (e) {
+                        parentQueueState.selectedChildId = null;
+                    }
+
+                    // Verifica se notificações do navegador já foram autorizadas
+                    if ('Notification' in window && Notification.permission === 'granted') {
+                        parentQueueState.alertsEnabled = true;
+                    }
+
+                    // Escuta atualizações na lista de alunos/nomes dos estúdios em tempo real
+                    unsubscribeParentDoc = onSnapshot(doc(db, 'public_checklists', shareId), (snap) => {
+                        if (snap.exists()) {
+                            const d = snap.data();
+                            parentQueueState.titulo = d.titulo || parentQueueState.titulo;
+                            parentQueueState.turmaNome = d.turmaNome || parentQueueState.turmaNome;
+                            parentQueueState.operators = normalizePublicOperators(d.operators);
+                            if (Array.isArray(d.alunos)) {
+                                parentQueueState.alunos = [...d.alunos].sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+                            }
+                            renderParentQueueUI();
+                        }
+                    }, () => {});
+
+                    // Escuta em tempo real TODOS os 6 estúdios!
+                    unsubscribeParentOps = onSnapshot(collection(db, 'public_checklists', shareId, 'operadores'), (snap) => {
+                        const map = {};
+                        snap.docs.forEach(d => {
+                            map[d.id] = { id: d.id, ...d.data() };
+                        });
+                        parentQueueState.studiosMap = map;
+                        renderParentQueueUI();
+                        checkAndNotifyParentIfCalled();
+                    }, () => {});
+
+                    renderParentQueueUI();
+                },
+                exitParentQueueMode: () => {
+                    isParentQueueMode = false;
+                    document.title = 'Sistema de Controle de Formatura Infantil';
+                    if (unsubscribeParentDoc) { unsubscribeParentDoc(); unsubscribeParentDoc = null; }
+                    if (unsubscribeParentOps) { unsubscribeParentOps(); unsubscribeParentOps = null; }
+
+                    const parentView = document.getElementById('parent-queue-view');
+                    if (parentView) parentView.classList.add('hidden');
+
+                    try {
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                    } catch (e) {}
+
+                    const loginOverlay = document.getElementById('login-overlay');
+                    const appContainer = document.getElementById('app-container');
+                    if (userId) {
+                        if (loginOverlay) loginOverlay.classList.add('hidden');
+                        if (appContainer) { appContainer.classList.remove('hidden'); appContainer.classList.add('flex'); }
+                    } else {
+                        if (loginOverlay) loginOverlay.classList.remove('hidden');
+                        if (appContainer) { appContainer.classList.add('hidden'); appContainer.classList.remove('flex'); }
+                        window.app.switchLoginTab('fila');
+                    }
+                    lucide.createIcons();
+                },
+                filterParentChildList: (val) => {
+                    parentQueueState.childSearch = (val || '').trim();
+                    renderParentQueueUI();
+                },
+                selectParentChild: (alunoId) => {
+                    if (!parentQueueState.shareId || !alunoId) return;
+                    parentQueueState.selectedChildId = alunoId;
+                    parentQueueState._userPickedTab = false;
+                    parentQueueState.notifiedTokens = {};
+                    parentQueueState.acknowledgedTokens = {};
+                    try {
+                        localStorage.setItem(`formatura_parent_child__${parentQueueState.shareId}`, alunoId);
+                    } catch (e) {}
+                    // Desbloqueia contexto de áudio no toque do usuário
+                    unlockParentAudioContext();
+                    renderParentQueueUI();
+                    checkAndNotifyParentIfCalled();
+                },
+                clearSelectedParentChild: () => {
+                    if (parentQueueState.shareId) {
+                        try {
+                            localStorage.removeItem(`formatura_parent_child__${parentQueueState.shareId}`);
+                        } catch (e) {}
+                    }
+                    parentQueueState.selectedChildId = null;
+                    parentQueueState.childSearch = '';
+                    document.title = 'Fila das Fotos ao Vivo';
+                    const inp = document.getElementById('parent-q-child-search');
+                    if (inp) inp.value = '';
+                    renderParentQueueUI();
+                },
+                enableParentNotifications: async () => {
+                    unlockParentAudioContext();
+                    playParentCallChime(true);
+                    try {
+                        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+                    } catch (e) {}
+
+                    if ('Notification' in window) {
+                        try {
+                            const perm = await Notification.requestPermission();
+                            parentQueueState.alertsEnabled = true;
+                            if (perm === 'granted') {
+                                new Notification('✅ Alertas da Fila Ativados!', {
+                                    body: 'Avisaremos você aqui assim que for a sua vez de ir para a fila das fotos.'
+                                });
+                            }
+                        } catch (e) {
+                            parentQueueState.alertsEnabled = true;
+                        }
+                    } else {
+                        parentQueueState.alertsEnabled = true;
+                    }
+                    renderParentQueueUI();
+                },
+                acknowledgeParentCall: (token) => {
+                    parentQueueState.acknowledgedTokens[token] = true;
+                    document.title = 'Fila das Fotos ao Vivo';
+                    renderParentQueueUI();
+                },
+                selectParentStudioTab: (opKey) => {
+                    parentQueueState._userPickedTab = true;
+                    parentQueueState.activeStudioTab = opKey;
+                    renderParentQueueUI();
+                },
+                copyParentQueueLink: (shareId) => {
+                    const url = buildParentQueueShareUrl(shareId);
+                    navigator.clipboard.writeText(url).then(() => {
+                        alert(`✅ Link da Fila dos Pais copiado!\n\n${url}\n\nEnvie no grupo dos pais — eles acompanham a fila da mesa sem login.`);
+                    }).catch(() => {
+                        prompt('Copie o link dos pais:', url);
+                    });
+                },
+                openParentQueueNewTab: (shareId) => {
+                    window.open(buildParentQueueShareUrl(shareId), '_blank');
+                },
+                shareParentQueueWhatsApp: (shareId) => {
+                    const chk = dbState.checklistsPublicos.find(c => c.id === shareId);
+                    const url = buildParentQueueShareUrl(shareId);
+                    const titulo = chk ? chk.titulo : 'Formatura Infantil';
+                    const text =
+`📸 *FILA DAS FOTOS AO VIVO - ACOMPANHE DA SUA MESA!* 🎓✨
+━━━━━━━━━━━━━━━━━━━━━━
+📌 *${titulo}*
+
+Famílias, não precisa ficar esperando em pé na fila! 😊
+Toque no link abaixo, escolha o nome do seu filho(a) e ative o alerta:
+
+🔗 *Acompanhar minha vez na fila:*
+${url}
+
+🔔 Assim que você for o próximo da fila, seu celular vai avisar para se dirigir ao estúdio!
+_Wilkson Fotografias_`;
+                    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+                },
+                printParentQueueQRPoster: (shareId) => {
+                    const chk = dbState.checklistsPublicos.find(c => c.id === shareId);
+                    const url = buildParentQueueShareUrl(shareId);
+                    const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=${encodeURIComponent(url)}`;
+                    const titulo = escapeHtmlSimple(chk?.titulo || 'Formatura Infantil');
+                    const turma = escapeHtmlSimple(chk?.turmaNome || '');
+
+                    const printWin = window.open('', '_blank', 'width=760,height=920');
+                    if (!printWin) {
+                        alert('Permita popups para imprimir a plaquinha com QR Code.');
+                        return;
+                    }
+                    printWin.document.open();
+                    printWin.document.write(
+                        '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>QR Code Fila das Fotos - Mesas</title>' +
+                        '<style>' +
+                        'body{font-family:system-ui,-apple-system,sans-serif;background:#f8fafc;margin:0;padding:24px;display:flex;justify-content:center;color:#0f172a;}' +
+                        '.card{background:#fff;border:3px solid #0f172a;border-radius:24px;padding:36px 32px;max-width:520px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.08);}' +
+                        '.badge{display:inline-block;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px;}' +
+                        'h1{margin:0 0 8px;font-size:26px;font-weight:900;line-height:1.2;}' +
+                        '.sub{margin:0 0 22px;font-size:14px;color:#475569;font-weight:600;}' +
+                        '.qr-wrap{display:inline-block;padding:16px;border:2px dashed #94a3b8;border-radius:20px;background:#fff;margin-bottom:20px;}' +
+                        '.qr-wrap img{display:block;width:260px;height:260px;}' +
+                        '.steps{text-align:left;background:#f1f5f9;border-radius:16px;padding:16px 20px;margin:0 0 18px;font-size:13px;line-height:1.65;color:#1e293b;}' +
+                        '.steps strong{color:#0f172a;}' +
+                        '.url{font-family:monospace;font-size:11px;color:#475569;word-break:break-all;margin-bottom:14px;}' +
+                        '.footer{border-top:1px solid #e2e8f0;padding-top:14px;font-size:12px;font-weight:700;color:#64748b;}' +
+                        '@media print{body{background:#fff;padding:0;}.card{box-shadow:none;}}' +
+                        '</style></head><body>' +
+                        '<div class="card">' +
+                        '<div class="badge">📸 Fila Inteligente das Fotos</div>' +
+                        '<h1>Acompanhe a Fila da Sua Mesa!</h1>' +
+                        `<p class="sub">${titulo}${turma ? ' • ' + turma : ''}</p>` +
+                        `<div class="qr-wrap"><img src="${qrImg}" alt="QR Code Fila das Fotos"></div>` +
+                        '<div class="steps">' +
+                        '<strong>1.</strong> Aponte a câmera do celular para o QR Code acima.<br>' +
+                        '<strong>2.</strong> Selecione o <strong>nome do seu filho(a)</strong> (não precisa de senha).<br>' +
+                        '<strong>3.</strong> Toque em <strong>Ativar Alertas</strong> e aguarde na sua mesa.<br>' +
+                        '<strong>4.</strong> Seu celular avisa na hora em que você for o <strong>próximo da fila</strong>!' +
+                        '</div>' +
+                        `<div class="url">${escapeHtmlSimple(url)}</div>` +
+                        '<div class="footer">WILKSON FOTOGRAFIAS • Controle de Estúdios ao Vivo</div>' +
+                        '</div></body></html>'
+                    );
+                    printWin.document.close();
+                    printWin.focus();
+                    setTimeout(() => printWin.print(), 700);
                 },
                 // --- ADMIN: GESTÃO DOS CHECKLISTS SEM LOGIN ---
                 selectAdminPublicChecklist: (shareId) => {
@@ -8105,41 +8772,61 @@ ${url}`;
                     const opData = adminPublicOperatorsMap[opKey] || { checks: {} };
                     const checks = opData.checks || {};
                     const alunos = Array.isArray(chk.alunos) ? chk.alunos : [];
+                    const summary = getStudioQueueSummary(checks, alunos);
 
-                    const marcados = alunos.filter(a => checks[a.id] && checks[a.id].checked);
-                    const pendentes = alunos.filter(a => !(checks[a.id] && checks[a.id].checked));
+                    const finalizados = summary.finished;
+                    const emFotos = summary.inPhoto;
+                    const naFila = summary.inQueue;
+                    const pendentes = alunos.filter(a => getStudentQueueStatus(checks[a.id]) === 'PENDENTE');
 
                     document.getElementById('pub-op-detail-title').innerText = `${opName} — ${chk.titulo}`;
-                    document.getElementById('pub-op-detail-subtitle').innerText = `${marcados.length} de ${alunos.length} alunos marcados (${alunos.length > 0 ? Math.round((marcados.length / alunos.length) * 100) : 0}%)`;
+                    document.getElementById('pub-op-detail-subtitle').innerText = `${finalizados.length}/${alunos.length} finalizados • ${emFotos.length} em fotos • ${naFila.length} na fila`;
 
                     const resetBtn = document.getElementById('pub-op-detail-reset-btn');
                     if (resetBtn) {
                         resetBtn.onclick = () => window.app.resetAdminPublicOperator(shareId, opKey, opName);
                     }
 
+                    const liveTopHtml = (emFotos.length > 0 || naFila.length > 0) ? `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+                                <h3 class="text-xs font-bold text-blue-800 uppercase mb-1.5">📸 Em Fotos Agora (${emFotos.length})</h3>
+                                ${emFotos.length === 0
+                                    ? '<p class="text-xs text-blue-700/70 italic">Nenhum no momento.</p>'
+                                    : emFotos.map(({ aluno, entry }) => `<p class="text-xs font-bold text-blue-950">${escapeHtmlSimple(aluno.nome)} <span class="font-normal text-blue-700">(${escapeHtmlSimple(entry?.startedAt || '')})</span></p>`).join('')}
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                                <h3 class="text-xs font-bold text-amber-800 uppercase mb-1.5">🔔 Fila Atual (${naFila.length})</h3>
+                                ${naFila.length === 0
+                                    ? '<p class="text-xs text-amber-700/70 italic">Fila vazia.</p>'
+                                    : `<ol class="space-y-1">${naFila.map(({ aluno, entry }, i) => `<li class="text-xs font-semibold text-amber-950">#${i + 1} ${escapeHtmlSimple(aluno.nome)} <span class="text-[10px] font-normal text-amber-700">(${i === 0 ? 'Próximo na fila' : 'Na mesa'} • ${escapeHtmlSimple(entry?.queueEnteredAt || '')})</span></li>`).join('')}</ol>`}
+                            </div>
+                        </div>` : '';
+
                     const body = document.getElementById('pub-op-detail-body');
                     body.innerHTML = `
+                        ${liveTopHtml}
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
                                 <h3 class="text-xs font-bold text-emerald-800 uppercase mb-2 flex items-center gap-1.5">
-                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> Marcados (${marcados.length})
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> Finalizados (${finalizados.length})
                                 </h3>
-                                ${marcados.length === 0
-                                    ? '<p class="text-xs text-emerald-700/70 italic">Nenhum aluno marcado ainda.</p>'
-                                    : `<ul class="space-y-1.5 max-h-64 overflow-y-auto">${marcados.map(a => `
+                                ${finalizados.length === 0
+                                    ? '<p class="text-xs text-emerald-700/70 italic">Nenhum aluno finalizado ainda.</p>'
+                                    : `<ul class="space-y-1.5 max-h-60 overflow-y-auto">${finalizados.map(({ aluno, entry }) => `
                                         <li class="text-xs bg-white px-2.5 py-1.5 rounded-lg border border-emerald-200/80 flex justify-between items-center gap-2">
-                                            <span class="font-semibold text-slate-800 truncate">${escapeHtmlSimple(a.nome)}</span>
-                                            <span class="text-[10px] font-bold text-emerald-700 flex-shrink-0">${escapeHtmlSimple(checks[a.id]?.at || '✓')}</span>
+                                            <span class="font-semibold text-slate-800 truncate">${escapeHtmlSimple(aluno.nome)}</span>
+                                            <span class="text-[10px] font-bold text-emerald-700 flex-shrink-0">${escapeHtmlSimple(entry?.finishedAt || entry?.at || '✓')}</span>
                                         </li>`).join('')}</ul>`}
                             </div>
-                            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
-                                <h3 class="text-xs font-bold text-amber-800 uppercase mb-2 flex items-center gap-1.5">
-                                    <i data-lucide="clock" class="w-4 h-4"></i> Pendentes (${pendentes.length})
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                                <h3 class="text-xs font-bold text-slate-700 uppercase mb-2 flex items-center gap-1.5">
+                                    <i data-lucide="clock" class="w-4 h-4"></i> Não Chegaram (${pendentes.length})
                                 </h3>
                                 ${pendentes.length === 0
-                                    ? '<p class="text-xs text-amber-700/70 italic">Todos os alunos foram marcados! 🎉</p>'
-                                    : `<ul class="space-y-1.5 max-h-64 overflow-y-auto">${pendentes.map(a => `
-                                        <li class="text-xs bg-white px-2.5 py-1.5 rounded-lg border border-amber-200/80 text-slate-700 font-medium truncate">
+                                    ? '<p class="text-xs text-slate-500 italic">Todos os alunos já passaram por aqui! 🎉</p>'
+                                    : `<ul class="space-y-1.5 max-h-60 overflow-y-auto">${pendentes.map(a => `
+                                        <li class="text-xs bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 font-medium truncate">
                                             ${escapeHtmlSimple(a.nome)}
                                         </li>`).join('')}</ul>`}
                             </div>
@@ -8201,14 +8888,17 @@ ${url}`;
                 }
             };
 
-            // --- FUNÇÕES AUXILIARES DO CHECKLIST PÚBLICO SEM LOGIN ---
+            // --- FUNÇÕES AUXILIARES: ESTÚDIOS, FILA AO VIVO E MÓDULO DOS PAIS ---
             function persistPublicOperatorChecks() {
-                const { shareId, operatorKey, operatorName, checks } = publicChecklistState;
+                const { shareId, operatorKey, operatorName, checks, alunos } = publicChecklistState;
                 if (!shareId || !operatorKey) return;
                 const nowMs = Date.now();
-                const totalMarcados = Object.values(checks || {}).filter(v => v && v.checked).length;
+                const summary = getStudioQueueSummary(checks, alunos);
+                const totalMarcados = summary.finished.length;
+                const emFotosObj = summary.inPhoto[0] || null;
+                const proximoObj = summary.inQueue[0] || null;
 
-                // 1. Salva instantaneamente no aparelho (100% independente por operador)
+                // 1. Salva instantaneamente no aparelho (100% independente por estúdio)
                 try {
                     localStorage.setItem(`formatura_pub_chk_v1__${shareId}__${operatorKey}`, JSON.stringify({
                         updatedAt: nowMs,
@@ -8217,12 +8907,17 @@ ${url}`;
                     }));
                 } catch (e) {}
 
-                // 2. Sincroniza em segundo plano no documento exclusivo deste operador no Firestore
+                // 2. Sincroniza em tempo real no documento exclusivo deste estúdio no Firestore
                 setDoc(doc(db, 'public_checklists', shareId, 'operadores', operatorKey), {
                     operatorKey,
                     operatorName: operatorName || operatorKey,
                     checks: checks || {},
                     totalMarcados,
+                    totalNaFila: summary.inQueue.length,
+                    emFotosAlunoId: emFotosObj ? emFotosObj.aluno.id : null,
+                    emFotosAlunoNome: emFotosObj ? emFotosObj.aluno.nome : null,
+                    proximoAlunoId: proximoObj ? proximoObj.aluno.id : null,
+                    proximoAlunoNome: proximoObj ? proximoObj.aluno.nome : null,
                     updatedAt: new Date(nowMs).toISOString(),
                     updatedAtMs: nowMs
                 }).then(() => {
@@ -8239,7 +8934,7 @@ ${url}`;
                 if (!badge) return;
                 if (publicChecklistState.cloudConnected) {
                     badge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-                    badge.innerHTML = '<i data-lucide="cloud-check" class="w-3 h-3"></i> Nuvem';
+                    badge.innerHTML = '<i data-lucide="cloud-check" class="w-3 h-3"></i> Ao vivo';
                 } else {
                     badge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
                     badge.innerHTML = '<i data-lucide="smartphone" class="w-3 h-3"></i> Local';
@@ -8251,56 +8946,161 @@ ${url}`;
                 const titleEl = document.getElementById('pub-chk-title');
                 const subtitleEl = document.getElementById('pub-chk-subtitle');
                 const opLabelEl = document.getElementById('pub-chk-operator-label');
+                const livePanelEl = document.getElementById('pub-studio-live-panel');
                 const listEl = document.getElementById('pub-chk-list');
                 if (!listEl) return;
 
-                if (titleEl) titleEl.innerText = publicChecklistState.titulo || 'Checklist de Alunos';
-                if (subtitleEl) subtitleEl.innerText = `${publicChecklistState.turmaNome || 'Turma Geral'} • Marcação independente`;
-                if (opLabelEl) opLabelEl.innerText = publicChecklistState.operatorName || 'Escolher Pessoa';
+                if (titleEl) titleEl.innerText = publicChecklistState.titulo || 'Controle do Estúdio';
+                if (subtitleEl) subtitleEl.innerText = `${publicChecklistState.turmaNome || 'Turma Geral'} • Chegada → Início → Fim`;
+                if (opLabelEl) opLabelEl.innerText = publicChecklistState.operatorName || 'Escolher Estúdio';
 
                 updatePublicSyncBadge();
 
                 const allAlunos = Array.isArray(publicChecklistState.alunos) ? publicChecklistState.alunos : [];
                 const checks = publicChecklistState.checks || {};
+                const summary = getStudioQueueSummary(checks, allAlunos);
 
                 const total = allAlunos.length;
-                const doneCount = allAlunos.filter(a => checks[a.id] && checks[a.id].checked).length;
-                const pendingCount = Math.max(0, total - doneCount);
+                const queueCount = summary.inQueue.length;
+                const shootingCount = summary.inPhoto.length;
+                const doneCount = summary.finished.length;
+                const notArrivedCount = Math.max(0, total - queueCount - shootingCount - doneCount);
                 const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
 
+                // Mapa de posição na fila (1-based)
+                const queuePosMap = {};
+                summary.inQueue.forEach((item, idx) => {
+                    queuePosMap[item.aluno.id] = idx + 1;
+                });
+
+                // Render PAINEL AO VIVO DO ESTÚDIO (Em Fotos Agora + Fila Atual)
+                if (livePanelEl) {
+                    const inPhotoHtml = summary.inPhoto.length > 0
+                        ? summary.inPhoto.map(({ aluno, entry }) => {
+                            const safeId = escapeHtmlSimple(aluno.id).replace(/'/g, "\\'");
+                            return `
+                            <div class="bg-blue-600 text-white rounded-2xl p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span> 📸 Em Fotos Agora
+                                    </span>
+                                    <p class="text-lg font-black mt-1 truncate">${escapeHtmlSimple(aluno.nome)}</p>
+                                    <p class="text-xs text-blue-100">Iniciou às ${escapeHtmlSimple(entry?.startedAt || '--:--')}${aluno.pai ? ` • Resp: ${escapeHtmlSimple(aluno.pai)}` : ''}</p>
+                                </div>
+                                <div class="flex items-center gap-2 flex-shrink-0">
+                                    <button type="button" onclick="window.app.finishStudentPhotos('${safeId}')" class="flex-1 sm:flex-none bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-black text-xs px-4 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Finalizar Fotos
+                                    </button>
+                                </div>
+                            </div>`;
+                        }).join('')
+                        : `
+                        <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-3.5 flex items-center justify-between gap-3 text-slate-500">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="camera" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-700">Estúdio livre no momento</p>
+                                    <p class="text-[11px] text-slate-500">Clique em "Iniciar Fotos" no próximo aluno da fila ou busque um aluno abaixo.</p>
+                                </div>
+                            </div>
+                        </div>`;
+
+                    const queueCardsHtml = summary.inQueue.length > 0
+                        ? `
+                        <div class="bg-white rounded-2xl border border-amber-200 shadow-xs overflow-hidden">
+                            <div class="px-4 py-2.5 bg-amber-50 border-b border-amber-200/80 flex items-center justify-between gap-2">
+                                <span class="text-xs font-black text-amber-900 flex items-center gap-1.5">
+                                    <i data-lucide="list-ordered" class="w-4 h-4 text-amber-600"></i> Fila deste Estúdio (${summary.inQueue.length} aguardando)
+                                </span>
+                                <span class="text-[10px] font-bold text-amber-700">Apenas o #1 fica na fila • #2+ na mesa</span>
+                            </div>
+                            <div class="divide-y divide-slate-100">
+                                ${summary.inQueue.map(({ aluno, entry }, idx) => {
+                                    const pos = idx + 1;
+                                    const isNext = pos === 1;
+                                    const safeId = escapeHtmlSimple(aluno.id).replace(/'/g, "\\'");
+                                    return `
+                                    <div class="p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${isNext ? 'bg-emerald-50/70' : 'bg-white'}">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black flex-shrink-0 ${isNext ? 'bg-emerald-600 text-white shadow-xs' : 'bg-amber-100 text-amber-800'}">#${pos}</span>
+                                            <div class="min-w-0">
+                                                <div class="flex flex-wrap items-center gap-1.5">
+                                                    <p class="text-sm font-black text-slate-900 truncate">${escapeHtmlSimple(aluno.nome)}</p>
+                                                    ${isNext
+                                                        ? '<span class="px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-black rounded-full animate-pulse">🔔 PRÓXIMO (NA FILA)</span>'
+                                                        : '<span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-full">🪑 Na mesa</span>'}
+                                                </div>
+                                                <p class="text-[11px] text-slate-500 truncate">Chegou às ${escapeHtmlSimple(entry?.queueEnteredAt || '--:--')}${aluno.pai ? ` • Resp: ${escapeHtmlSimple(aluno.pai)}` : ''}</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                                            <button type="button" onclick="window.app.startStudentPhotos('${safeId}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1">
+                                                <i data-lucide="camera" class="w-3.5 h-3.5"></i> Iniciar Fotos
+                                            </button>
+                                            ${isNext ? `
+                                            <button type="button" onclick="window.app.pingNextStudentInQueue('${safeId}')" title="Reenviar alerta sonoro/notificação para o celular do responsável" class="p-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-xl transition">
+                                                <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                                            </button>` : ''}
+                                            <button type="button" onclick="window.app.resetStudentQueueStatus('${safeId}')" title="Remover da fila" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition">
+                                                <i data-lucide="x" class="w-4 h-4"></i>
+                                            </button>
+                                        </div>
+                                    </div>`;
+                                }).join('')}
+                            </div>
+                        </div>`
+                        : '';
+
+                    livePanelEl.innerHTML = inPhotoHtml + queueCardsHtml;
+                }
+
+                // Contadores
                 const elTotal = document.getElementById('pub-chk-stat-total');
+                const elQueue = document.getElementById('pub-chk-stat-queue');
+                const elShooting = document.getElementById('pub-chk-stat-shooting');
                 const elDone = document.getElementById('pub-chk-stat-done');
                 const elPending = document.getElementById('pub-chk-stat-pending');
                 const elPercent = document.getElementById('pub-chk-percent');
                 const elBar = document.getElementById('pub-chk-progress-bar');
 
                 if (elTotal) elTotal.innerText = total;
+                if (elQueue) elQueue.innerText = queueCount;
+                if (elShooting) elShooting.innerText = shootingCount;
                 if (elDone) elDone.innerText = doneCount;
-                if (elPending) elPending.innerText = pendingCount;
+                if (elPending) elPending.innerText = notArrivedCount;
                 if (elPercent) elPercent.innerText = `${percent}%`;
                 if (elBar) elBar.style.width = `${percent}%`;
 
                 // Atualiza pills de filtro
                 const btnAll = document.getElementById('pub-filter-all');
                 const btnPending = document.getElementById('pub-filter-pending');
+                const btnQueue = document.getElementById('pub-filter-queue');
                 const btnDone = document.getElementById('pub-filter-done');
                 if (btnAll) {
                     btnAll.innerText = `Todos (${total})`;
                     btnAll.className = publicChecklistState.filter === 'ALL'
-                        ? 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition'
-                        : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+                        ? 'px-2.5 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition'
+                        : 'px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
                 }
                 if (btnPending) {
-                    btnPending.innerText = `Faltam (${pendingCount})`;
+                    btnPending.innerText = `Não Chegaram (${notArrivedCount})`;
                     btnPending.className = publicChecklistState.filter === 'PENDING'
-                        ? 'px-3 py-1.5 rounded-lg bg-white text-amber-800 shadow-2xs transition'
-                        : 'px-3 py-1.5 rounded-lg text-amber-700 hover:text-amber-900 transition';
+                        ? 'px-2.5 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition'
+                        : 'px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+                }
+                if (btnQueue) {
+                    btnQueue.innerText = `Na Fila (${queueCount + shootingCount})`;
+                    btnQueue.className = publicChecklistState.filter === 'QUEUE'
+                        ? 'px-2.5 py-1.5 rounded-lg bg-white text-amber-800 shadow-2xs transition'
+                        : 'px-2.5 py-1.5 rounded-lg text-amber-700 hover:text-amber-900 transition';
                 }
                 if (btnDone) {
-                    btnDone.innerText = `Marcados (${doneCount})`;
+                    btnDone.innerText = `Finalizados (${doneCount})`;
                     btnDone.className = publicChecklistState.filter === 'DONE'
-                        ? 'px-3 py-1.5 rounded-lg bg-white text-emerald-800 shadow-2xs transition'
-                        : 'px-3 py-1.5 rounded-lg text-emerald-700 hover:text-emerald-900 transition';
+                        ? 'px-2.5 py-1.5 rounded-lg bg-white text-emerald-800 shadow-2xs transition'
+                        : 'px-2.5 py-1.5 rounded-lg text-emerald-700 hover:text-emerald-900 transition';
                 }
 
                 // Botão limpar busca
@@ -8310,9 +9110,14 @@ ${url}`;
                 // Filtrar lista
                 let filtered = [...allAlunos];
                 if (publicChecklistState.filter === 'PENDING') {
-                    filtered = filtered.filter(a => !(checks[a.id] && checks[a.id].checked));
+                    filtered = filtered.filter(a => getStudentQueueStatus(checks[a.id]) === 'PENDENTE');
+                } else if (publicChecklistState.filter === 'QUEUE') {
+                    filtered = filtered.filter(a => {
+                        const st = getStudentQueueStatus(checks[a.id]);
+                        return st === 'NA_FILA' || st === 'EM_FOTOS';
+                    });
                 } else if (publicChecklistState.filter === 'DONE') {
-                    filtered = filtered.filter(a => checks[a.id] && checks[a.id].checked);
+                    filtered = filtered.filter(a => getStudentQueueStatus(checks[a.id]) === 'FINALIZADO');
                 }
 
                 if (publicChecklistState.search) {
@@ -8327,8 +9132,8 @@ ${url}`;
                 // Ordenar
                 filtered.sort((a, b) => {
                     if (publicChecklistState.sortPendingFirst) {
-                        const aDone = Boolean(checks[a.id] && checks[a.id].checked);
-                        const bDone = Boolean(checks[b.id] && checks[b.id].checked);
+                        const aDone = getStudentQueueStatus(checks[a.id]) === 'FINALIZADO';
+                        const bDone = getStudentQueueStatus(checks[b.id]) === 'FINALIZADO';
                         if (aDone !== bDone) return aDone ? 1 : -1;
                     }
                     return (a.nome || '').localeCompare(b.nome || '');
@@ -8338,9 +9143,9 @@ ${url}`;
                     listEl.innerHTML = `
                         <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
                             ${allAlunos.length === 0
-                                ? 'Nenhum aluno listado neste checklist.'
-                                : (publicChecklistState.filter === 'PENDING' && pendingCount === 0
-                                    ? '🎉 Parabéns! Você marcou todos os alunos da sua lista!'
+                                ? 'Nenhum aluno listado neste estúdio.'
+                                : (publicChecklistState.filter === 'PENDING' && notArrivedCount === 0
+                                    ? '🎉 Todos os alunos já chegaram ou finalizaram neste estúdio!'
                                     : 'Nenhum aluno encontrado para este filtro ou busca.')}
                         </div>`;
                     lucide.createIcons();
@@ -8348,36 +9153,440 @@ ${url}`;
                 }
 
                 listEl.innerHTML = filtered.map((aluno) => {
-                    const checkInfo = checks[aluno.id];
-                    const isDone = Boolean(checkInfo && checkInfo.checked);
+                    const entry = checks[aluno.id];
+                    const st = getStudentQueueStatus(entry);
                     const safeId = escapeHtmlSimple(aluno.id).replace(/'/g, "\\'");
                     const semContratoBadge = aluno.temContrato === false
                         ? '<span class="px-1.5 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded">Sem Contrato</span>'
                         : '';
 
+                    let cardCls = 'bg-white border-slate-200 hover:border-teal-300';
+                    let badgeHtml = '';
+                    let actionsHtml = '';
+                    let timeSubtitle = '';
+
+                    if (st === 'EM_FOTOS') {
+                        cardCls = 'bg-blue-50/90 border-blue-300';
+                        badgeHtml = '<span class="px-2 py-0.5 bg-blue-600 text-white text-[10px] font-black rounded-full">📸 Em Fotos</span>';
+                        timeSubtitle = entry?.startedAt ? ` • Iniciou ${escapeHtmlSimple(entry.startedAt)}` : '';
+                        actionsHtml = `
+                            <button type="button" onclick="window.app.finishStudentPhotos('${safeId}')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i> Finalizar
+                            </button>`;
+                    } else if (st === 'NA_FILA') {
+                        const pos = queuePosMap[aluno.id] || 1;
+                        cardCls = pos === 1 ? 'bg-emerald-50/70 border-emerald-300' : 'bg-amber-50/60 border-amber-200';
+                        badgeHtml = pos === 1
+                            ? '<span class="px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-black rounded-full">🔔 #1 Próximo</span>'
+                            : `<span class="px-2 py-0.5 bg-amber-200 text-amber-900 text-[10px] font-black rounded-full">#${pos} Na Mesa</span>`;
+                        timeSubtitle = entry?.queueEnteredAt ? ` • Chegou ${escapeHtmlSimple(entry.queueEnteredAt)}` : '';
+                        actionsHtml = `
+                            <button type="button" onclick="window.app.startStudentPhotos('${safeId}')" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1">
+                                <i data-lucide="camera" class="w-3.5 h-3.5"></i> Iniciar Fotos
+                            </button>
+                            <button type="button" onclick="window.app.resetStudentQueueStatus('${safeId}')" title="Tirar da fila" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-xl transition">
+                                <i data-lucide="undo-2" class="w-4 h-4"></i>
+                            </button>`;
+                    } else if (st === 'FINALIZADO') {
+                        cardCls = 'bg-emerald-50/70 border-emerald-200';
+                        badgeHtml = `<span class="px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-bold rounded-full">✓ Finalizado ${escapeHtmlSimple(entry?.finishedAt || entry?.at || '')}</span>`;
+                        if (entry?.startedAt && entry?.finishedAt) {
+                            timeSubtitle = ` • Fotos ${escapeHtmlSimple(entry.startedAt)}–${escapeHtmlSimple(entry.finishedAt)}`;
+                        }
+                        actionsHtml = `
+                            <button type="button" onclick="window.app.resetStudentQueueStatus('${safeId}')" title="Desfazer / Reabrir" class="p-2 text-emerald-700/70 hover:text-rose-600 hover:bg-white rounded-xl transition">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </button>`;
+                    } else {
+                        actionsHtml = `
+                            <button type="button" onclick="window.app.setStudentArrivedInQueue('${safeId}')" class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1 whitespace-nowrap">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Chegou à Fila
+                            </button>
+                            <button type="button" onclick="window.app.startStudentPhotos('${safeId}')" title="Iniciar fotos diretamente sem passar pela fila" class="p-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl transition">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                            </button>`;
+                    }
+
                     return `
-                    <div onclick="window.app.togglePublicStudentCheck('${safeId}')" role="checkbox" aria-checked="${isDone}" class="p-3.5 sm:p-4 rounded-2xl border cursor-pointer select-none transition flex items-center justify-between gap-3 active:scale-[0.99] ${isDone ? 'bg-emerald-50/90 border-emerald-300 shadow-2xs' : 'bg-white border-slate-200 hover:border-teal-300 hover:bg-slate-50/50 shadow-2xs'}">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition ${isDone ? 'bg-emerald-600 text-white shadow-xs' : 'border-2 border-slate-300 bg-white text-transparent'}">
-                                <i data-lucide="check" class="w-4 h-4"></i>
+                    <div class="p-3.5 rounded-2xl border transition flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-2xs ${cardCls}">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <p class="text-sm sm:text-base font-bold truncate ${st === 'FINALIZADO' ? 'text-emerald-950 line-through decoration-emerald-500/60' : 'text-slate-900'}">${escapeHtmlSimple(aluno.nome)}</p>
+                                ${badgeHtml}
+                                ${semContratoBadge}
                             </div>
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <p class="text-sm sm:text-base font-bold truncate ${isDone ? 'text-emerald-950 line-through decoration-emerald-500/60' : 'text-slate-900'}">${escapeHtmlSimple(aluno.nome)}</p>
-                                    ${semContratoBadge}
-                                </div>
-                                <p class="text-xs truncate ${isDone ? 'text-emerald-700/80' : 'text-slate-500'}">
-                                    ${aluno.pai ? `Resp: ${escapeHtmlSimple(aluno.pai)}` : ''}${aluno.pai && aluno.turmaNome ? ' • ' : ''}${escapeHtmlSimple(aluno.turmaNome || '')}
-                                </p>
-                            </div>
+                            <p class="text-xs text-slate-500 truncate mt-0.5">
+                                ${aluno.pai ? `Resp: ${escapeHtmlSimple(aluno.pai)}` : ''}${aluno.pai && aluno.turmaNome ? ' • ' : ''}${escapeHtmlSimple(aluno.turmaNome || '')}${timeSubtitle}
+                            </p>
                         </div>
-                        <div class="flex-shrink-0 text-right">
-                            ${isDone
-                                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shadow-2xs">✓ ${escapeHtmlSimple(checkInfo.at || 'OK')}</span>`
-                                : `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-semibold">Marcar</span>`}
+                        <div class="flex items-center gap-1.5 flex-shrink-0 justify-end">
+                            ${actionsHtml}
                         </div>
                     </div>`;
                 }).join('');
+
+                lucide.createIcons();
+            }
+
+            // --- ÁUDIO & NOTIFICAÇÕES DO MÓDULO DOS PAIS ---
+            function unlockParentAudioContext() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    if (!parentQueueState.audioCtx) {
+                        parentQueueState.audioCtx = new AudioCtx();
+                    }
+                    if (parentQueueState.audioCtx.state === 'suspended') {
+                        parentQueueState.audioCtx.resume();
+                    }
+                } catch (e) {}
+            }
+
+            function playParentCallChime(gentle = false) {
+                try {
+                    unlockParentAudioContext();
+                    const ctx = parentQueueState.audioCtx;
+                    if (!ctx) return;
+                    const now = ctx.currentTime;
+                    const notes = gentle ? [523.25, 659.25] : [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+                        gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+                        gain.gain.exponentialRampToValueAtTime(gentle ? 0.15 : 0.28, now + idx * 0.16 + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.42);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + idx * 0.16);
+                        osc.stop(now + idx * 0.16 + 0.45);
+                    });
+                } catch (e) {}
+            }
+
+            function checkAndNotifyParentIfCalled() {
+                if (!isParentQueueMode || !parentQueueState.selectedChildId) return;
+                const child = parentQueueState.alunos.find(a => a.id === parentQueueState.selectedChildId);
+                if (!child) return;
+
+                let hasActiveCall = false;
+                parentQueueState.operators.forEach((opName, idx) => {
+                    const opKey = `op_${idx + 1}`;
+                    const studioData = parentQueueState.studiosMap[opKey];
+                    if (!studioData || !studioData.checks) return;
+                    const summary = getStudioQueueSummary(studioData.checks, parentQueueState.alunos);
+                    if (summary.inQueue.length > 0 && summary.inQueue[0].aluno.id === child.id) {
+                        const entry = summary.inQueue[0].entry;
+                        const token = `${opKey}__${entry?.queueEnteredAtMs || 0}__${entry?.calledAtMs || 0}`;
+                        hasActiveCall = true;
+                        if (!parentQueueState.notifiedTokens[token]) {
+                            parentQueueState.notifiedTokens[token] = true;
+                            const studioLabel = studioData.operatorName || opName;
+                            playParentCallChime(false);
+                            try {
+                                if (navigator.vibrate) navigator.vibrate([260, 120, 260, 120, 480]);
+                            } catch (e) {}
+                            if ('Notification' in window && Notification.permission === 'granted') {
+                                try {
+                                    new Notification(`🔔 Sua vez na fila! (${studioLabel})`, {
+                                        body: `${child.nome} é o próximo a ser atendido! Dirija-se agora à fila do ${studioLabel}.`,
+                                        tag: `fila_${parentQueueState.shareId}_${opKey}`,
+                                        renotify: true
+                                    });
+                                } catch (e) {}
+                            }
+                        }
+                    }
+                });
+
+                document.title = hasActiveCall ? '🔔 SUA VEZ NA FILA! - Formatura Pro' : 'Fila das Fotos ao Vivo';
+            }
+
+            function renderParentQueueUI() {
+                const titleEl = document.getElementById('parent-q-title');
+                const subtitleEl = document.getElementById('parent-q-subtitle');
+                const changeBtn = document.getElementById('parent-q-change-child-btn');
+                const selectCard = document.getElementById('parent-q-select-child-card');
+                const dashboard = document.getElementById('parent-q-dashboard');
+                if (!selectCard || !dashboard) return;
+
+                if (titleEl) titleEl.innerText = parentQueueState.titulo || 'Fila das Fotos ao Vivo';
+                if (subtitleEl) subtitleEl.innerText = `${parentQueueState.turmaNome || 'Formatura'} • Acompanhamento da mesa`;
+
+                const selectedChild = parentQueueState.selectedChildId
+                    ? parentQueueState.alunos.find(a => a.id === parentQueueState.selectedChildId)
+                    : null;
+
+                // Passo 1: Se ainda não selecionou o filho
+                if (!selectedChild) {
+                    if (changeBtn) changeBtn.classList.add('hidden');
+                    selectCard.classList.remove('hidden');
+                    dashboard.classList.add('hidden');
+
+                    const childListEl = document.getElementById('parent-q-child-list');
+                    if (childListEl) {
+                        const q = (parentQueueState.childSearch || '').toLowerCase();
+                        const filtered = parentQueueState.alunos.filter(a =>
+                            !q || (a.nome || '').toLowerCase().includes(q) || (a.pai || '').toLowerCase().includes(q)
+                        );
+                        if (filtered.length === 0) {
+                            childListEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6 italic">Nenhum aluno encontrado com esse nome.</p>';
+                        } else {
+                            childListEl.innerHTML = filtered.map(a => {
+                                const safeId = escapeHtmlSimple(a.id).replace(/'/g, "\\'");
+                                return `
+                                <button type="button" onclick="window.app.selectParentChild('${safeId}')" class="w-full text-left p-3.5 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl transition flex items-center justify-between gap-3 group">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-bold text-slate-900 group-hover:text-blue-900 truncate">${escapeHtmlSimple(a.nome)}</p>
+                                        <p class="text-[11px] text-slate-500 truncate">${a.pai ? `Resp: ${escapeHtmlSimple(a.pai)} • ` : ''}${escapeHtmlSimple(a.turmaNome || parentQueueState.turmaNome || '')}</p>
+                                    </div>
+                                    <span class="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg flex-shrink-0 shadow-2xs">Acompanhar →</span>
+                                </button>`;
+                            }).join('');
+                        }
+                    }
+                    lucide.createIcons();
+                    return;
+                }
+
+                // Passo 2: Filho selecionado -> Painel ao vivo
+                if (changeBtn) changeBtn.classList.remove('hidden');
+                selectCard.classList.add('hidden');
+                dashboard.classList.remove('hidden');
+
+                // Banner de Notificações
+                const notifBanner = document.getElementById('parent-q-notif-banner');
+                if (notifBanner) {
+                    const notifGranted = ('Notification' in window && Notification.permission === 'granted');
+                    if (parentQueueState.alertsEnabled || notifGranted) {
+                        notifBanner.className = 'bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-2';
+                        notifBanner.innerHTML = `
+                            <div class="flex items-center gap-2 text-xs font-bold">
+                                <i data-lucide="bell-ring" class="w-4 h-4 text-emerald-600"></i>
+                                <span>Alertas ativos! Mantenha esta tela aberta para receber aviso sonoro e notificação.</span>
+                            </div>
+                            <button type="button" onclick="window.app.enableParentNotifications()" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline whitespace-nowrap">Testar som</button>`;
+                    } else {
+                        notifBanner.className = 'bg-indigo-600 text-white rounded-2xl p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                        notifBanner.innerHTML = `
+                            <div class="flex items-start gap-3">
+                                <div class="p-2 bg-white/15 rounded-xl flex-shrink-0">
+                                    <i data-lucide="bell-ring" class="w-5 h-5 text-white"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-black leading-tight">Ative o aviso no seu celular</p>
+                                    <p class="text-xs text-indigo-100 mt-0.5">Toque para receber notificação, som e vibração quando ${escapeHtmlSimple(selectedChild.nome)} for o próximo da fila.</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="window.app.enableParentNotifications()" class="bg-white hover:bg-indigo-50 text-indigo-700 font-black text-xs px-4 py-2.5 rounded-xl shadow-xs transition whitespace-nowrap flex items-center justify-center gap-1.5">
+                                <i data-lucide="volume-2" class="w-4 h-4"></i> Ativar Alertas
+                            </button>`;
+                    }
+                }
+
+                // Analisar status do filho em TODOS os 6 estúdios
+                const studiosInfo = parentQueueState.operators.map((opName, idx) => {
+                    const opKey = `op_${idx + 1}`;
+                    const studioDoc = parentQueueState.studiosMap[opKey] || {};
+                    const label = studioDoc.operatorName || opName;
+                    const checks = studioDoc.checks || {};
+                    const summary = getStudioQueueSummary(checks, parentQueueState.alunos);
+                    const entry = checks[selectedChild.id];
+                    const status = getStudentQueueStatus(entry);
+                    const queueIdx = summary.inQueue.findIndex(item => item.aluno.id === selectedChild.id);
+                    const queuePos = queueIdx >= 0 ? queueIdx + 1 : null;
+                    const token = queuePos === 1 ? `${opKey}__${entry?.queueEnteredAtMs || 0}__${entry?.calledAtMs || 0}` : null;
+                    return { opKey, label, summary, entry, status, queuePos, token };
+                });
+
+                const activeCallStudio = studiosInfo.find(s => s.status === 'NA_FILA' && s.queuePos === 1);
+                const activeShootingStudio = studiosInfo.find(s => s.status === 'EM_FOTOS');
+                const activeWaitingStudio = studiosInfo.find(s => s.status === 'NA_FILA' && s.queuePos > 1);
+                const finishedCount = studiosInfo.filter(s => s.status === 'FINALIZADO').length;
+
+                // Se o filho está em um estúdio ativo, seleciona essa aba automaticamente se o usuário não mudou para outro estúdio com atividade
+                const focusStudio = activeCallStudio || activeShootingStudio || activeWaitingStudio;
+                if (focusStudio && !parentQueueState._userPickedTab) {
+                    parentQueueState.activeStudioTab = focusStudio.opKey;
+                }
+
+                // Render HERO CARD DO FILHO
+                const heroEl = document.getElementById('parent-q-status-hero');
+                if (heroEl) {
+                    if (activeCallStudio) {
+                        const isAck = Boolean(parentQueueState.acknowledgedTokens[activeCallStudio.token]);
+                        const safeToken = escapeHtmlSimple(activeCallStudio.token).replace(/'/g, "\\'");
+                        heroEl.innerHTML = `
+                            <div class="rounded-2xl p-5 sm:p-6 shadow-lg border-2 ${isAck ? 'bg-emerald-600 border-emerald-400' : 'bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 border-amber-300'} text-white space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-300 text-amber-950 text-xs font-black uppercase tracking-wider ${isAck ? '' : 'animate-bounce'}">
+                                        🔔 É A SUA VEZ NA FILA!
+                                    </span>
+                                    <span class="text-xs font-bold text-emerald-100">Posição #1 (Próximo)</span>
+                                </div>
+                                <div>
+                                    <h2 class="text-xl sm:text-2xl font-black leading-tight">${escapeHtmlSimple(selectedChild.nome)}</h2>
+                                    <p class="text-sm sm:text-base text-emerald-50 font-semibold mt-1">
+                                        Dirija-se agora para a fila do: <strong class="underline decoration-amber-300 decoration-2">${escapeHtmlSimple(activeCallStudio.label)}</strong>
+                                    </p>
+                                </div>
+                                ${!isAck ? `
+                                <button type="button" onclick="window.app.acknowledgeParentCall('${safeToken}')" class="w-full sm:w-auto bg-white hover:bg-emerald-50 text-emerald-800 font-black text-xs px-5 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> Entendi, estamos indo para a fila!
+                                </button>` : '<p class="text-xs font-bold text-emerald-100">✅ Confirmação registrada! Pode seguir para o estúdio.</p>'}
+                            </div>`;
+                    } else if (activeShootingStudio) {
+                        heroEl.innerHTML = `
+                            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl p-5 sm:p-6 shadow-lg space-y-2">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-black uppercase tracking-wider">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span> 📸 Em Sessão de Fotos Agora
+                                </span>
+                                <h2 class="text-xl sm:text-2xl font-black">${escapeHtmlSimple(selectedChild.nome)}</h2>
+                                <p class="text-sm text-blue-100 font-medium">
+                                    Sendo fotografado(a) no <strong>${escapeHtmlSimple(activeShootingStudio.label)}</strong> (iniciado às ${escapeHtmlSimple(activeShootingStudio.entry?.startedAt || '--:--')}).
+                                </p>
+                            </div>`;
+                    } else if (activeWaitingStudio) {
+                        const ahead = Math.max(0, activeWaitingStudio.queuePos - 1);
+                        const estMin = ahead * activeWaitingStudio.summary.avgMin;
+                        heroEl.innerHTML = `
+                            <div class="bg-white rounded-2xl border-2 border-blue-200 shadow-sm p-5 sm:p-6 space-y-3">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-black uppercase">
+                                            🪑 Aguarde confortavelmente na sua mesa
+                                        </span>
+                                        <h2 class="text-xl font-black text-slate-900 mt-2">${escapeHtmlSimple(selectedChild.nome)}</h2>
+                                        <p class="text-xs text-slate-600 mt-0.5">Na fila do <strong>${escapeHtmlSimple(activeWaitingStudio.label)}</strong></p>
+                                    </div>
+                                    <div class="bg-blue-600 text-white rounded-2xl px-4 py-2.5 text-center shadow-sm flex-shrink-0">
+                                        <span class="text-[10px] font-bold uppercase block text-blue-100">Posição</span>
+                                        <strong class="text-2xl font-black leading-none">${activeWaitingStudio.queuePos}º</strong>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 text-xs">
+                                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block">À sua frente</span>
+                                        <strong class="text-slate-900 font-black">${ahead} ${ahead === 1 ? 'família' : 'famílias'}</strong>
+                                    </div>
+                                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+                                        <span class="text-[10px] font-bold uppercase text-slate-500 block">Previsão aproximada</span>
+                                        <strong class="text-slate-900 font-black">~${estMin} min</strong>
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-slate-500">
+                                    Fique tranquilo na mesa! Avisaremos seu celular automaticamente assim que você passar para <strong>1º da fila (Próximo)</strong>.
+                                </p>
+                            </div>`;
+                    } else {
+                        heroEl.innerHTML = `
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Acompanhando Aluno(a)</span>
+                                    <span class="px-2.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full text-[11px] font-bold">${finishedCount}/${studiosInfo.length} estúdios concluídos</span>
+                                </div>
+                                <h2 class="text-xl font-black text-slate-900">${escapeHtmlSimple(selectedChild.nome)}</h2>
+                                <p class="text-xs text-slate-600">
+                                    ${finishedCount === studiosInfo.length
+                                        ? '🎉 Parabéns! Todas as fotos nos estúdios foram finalizadas!'
+                                        : 'Você não está em nenhuma fila no momento. Veja abaixo qual estúdio está mais livre e informe ao assistente para entrar na fila!'}
+                                </p>
+                            </div>`;
+                    }
+                }
+
+                // Render cards de andamento por estúdio
+                const studiosListEl = document.getElementById('parent-q-child-studios-list');
+                if (studiosListEl) {
+                    studiosListEl.innerHTML = studiosInfo.map(s => {
+                        let pill = '';
+                        let cls = 'bg-slate-50 border-slate-200';
+                        if (s.status === 'FINALIZADO') {
+                            cls = 'bg-emerald-50/70 border-emerald-200';
+                            pill = `<span class="text-[10px] font-black text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">✓ Finalizado ${escapeHtmlSimple(s.entry?.finishedAt || s.entry?.at || '')}</span>`;
+                        } else if (s.status === 'EM_FOTOS') {
+                            cls = 'bg-blue-50 border-blue-300';
+                            pill = '<span class="text-[10px] font-black text-white bg-blue-600 px-2 py-0.5 rounded-full">📸 Em Fotos</span>';
+                        } else if (s.status === 'NA_FILA') {
+                            cls = s.queuePos === 1 ? 'bg-emerald-50 border-emerald-400' : 'bg-amber-50 border-amber-200';
+                            pill = s.queuePos === 1
+                                ? '<span class="text-[10px] font-black text-white bg-emerald-600 px-2 py-0.5 rounded-full">🔔 #1 Chamado!</span>'
+                                : `<span class="text-[10px] font-black text-amber-900 bg-amber-200 px-2 py-0.5 rounded-full">#${s.queuePos} na fila</span>`;
+                        } else {
+                            const qLen = s.summary.inQueue.length + s.summary.inPhoto.length;
+                            pill = qLen === 0
+                                ? '<span class="text-[10px] font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded-full">Livre agora</span>'
+                                : `<span class="text-[10px] font-semibold text-slate-600 bg-slate-200/80 px-2 py-0.5 rounded-full">${s.summary.inQueue.length} na fila</span>`;
+                        }
+                        return `
+                        <button type="button" onclick="window.app.selectParentStudioTab('${s.opKey}')" class="text-left p-3 rounded-xl border transition hover:shadow-2xs ${cls}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-slate-900 truncate">${escapeHtmlSimple(s.label)}</span>
+                                ${pill}
+                            </div>
+                        </button>`;
+                    }).join('');
+                }
+
+                // Render abas dos estúdios + ordem transparente da fila do estúdio selecionado
+                const tabsEl = document.getElementById('parent-q-studio-tabs');
+                const detailEl = document.getElementById('parent-q-live-queue-detail');
+                if (tabsEl) {
+                    tabsEl.innerHTML = studiosInfo.map(s => {
+                        const isActive = s.opKey === parentQueueState.activeStudioTab;
+                        return `
+                        <button type="button" onclick="window.app.selectParentStudioTab('${s.opKey}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${isActive ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                            <span>${escapeHtmlSimple(s.label)}</span>
+                            ${s.summary.inQueue.length > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800'}">${s.summary.inQueue.length}</span>` : ''}
+                        </button>`;
+                    }).join('');
+                }
+
+                if (detailEl) {
+                    const currentStudio = studiosInfo.find(s => s.opKey === parentQueueState.activeStudioTab) || studiosInfo[0];
+                    if (currentStudio) {
+                        const nowShootingHtml = currentStudio.summary.inPhoto.length > 0
+                            ? currentStudio.summary.inPhoto.map(({ aluno, entry }) => {
+                                const isMine = aluno.id === selectedChild.id;
+                                return `
+                                <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${isMine ? 'bg-blue-600 text-white border-blue-600' : 'bg-blue-50 border-blue-200 text-blue-950'}">
+                                    <div class="min-w-0">
+                                        <span class="text-[10px] font-black uppercase tracking-wider ${isMine ? 'text-blue-100' : 'text-blue-600'}">📸 Fazendo fotos agora</span>
+                                        <p class="text-sm font-black truncate">${escapeHtmlSimple(aluno.nome)} ${isMine ? '⭐ (SEU FILHO)' : ''}</p>
+                                    </div>
+                                    <span class="text-[11px] font-bold flex-shrink-0">${escapeHtmlSimple(entry?.startedAt || '')}</span>
+                                </div>`;
+                            }).join('')
+                            : `<div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 text-center">Nenhum aluno fazendo fotos agora neste estúdio.</div>`;
+
+                        const queueOrderHtml = currentStudio.summary.inQueue.length > 0
+                            ? currentStudio.summary.inQueue.map(({ aluno, entry }, idx) => {
+                                const pos = idx + 1;
+                                const isMine = aluno.id === selectedChild.id;
+                                const isNext = pos === 1;
+                                return `
+                                <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${isMine ? 'bg-blue-50 border-blue-400 ring-2 ring-blue-500/20' : (isNext ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200')}">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black flex-shrink-0 ${isMine ? 'bg-blue-600 text-white' : (isNext ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700')}">${pos}º</span>
+                                        <div class="min-w-0">
+                                            <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                                                ${escapeHtmlSimple(aluno.nome)}
+                                                ${isMine ? '<span class="ml-1 px-1.5 py-0.5 bg-blue-600 text-white text-[10px] font-black rounded">⭐ SEU FILHO</span>' : ''}
+                                            </p>
+                                            <p class="text-[10px] text-slate-500">Chegou às ${escapeHtmlSimple(entry?.queueEnteredAt || '--:--')}</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${isNext ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                                        ${isNext ? '🔔 Próximo (Na fila)' : '🪑 Na mesa'}
+                                    </span>
+                                </div>`;
+                            }).join('')
+                            : `<div class="p-4 rounded-xl bg-teal-50/60 border border-teal-200 text-xs text-teal-800 font-semibold text-center">✨ Fila vazia neste estúdio no momento!</div>`;
+
+                        detailEl.innerHTML = nowShootingHtml + queueOrderHtml;
+                    }
+                }
 
                 lucide.createIcons();
             }
@@ -8387,6 +9596,13 @@ ${url}`;
                 const params = new URLSearchParams();
                 params.set('checklist', chk.id);
                 if (slotNum) params.set('p', String(slotNum));
+                return `${base}?${params.toString()}`;
+            }
+
+            function buildParentQueueShareUrl(shareId) {
+                const base = window.location.href.split('?')[0].split('#')[0];
+                const params = new URLSearchParams();
+                params.set('fila', shareId);
                 return `${base}?${params.toString()}`;
             }
 
@@ -8439,7 +9655,7 @@ ${url}`;
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0">
                             <button type="button" onclick="window.app.selectAdminPublicChecklist('${chk.id}')" class="px-3 py-1.5 text-xs font-bold rounded-lg border transition ${isSelected ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
-                                Ver Links (6)
+                                Ver Estúdios (6) & Pais
                             </button>
                             <button type="button" onclick="window.app.syncAdminPublicChecklistStudents('${chk.id}')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 flex items-center gap-1 transition" title="Atualizar lista de alunos mantendo as marcações">
                                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sincronizar Alunos
@@ -8451,7 +9667,7 @@ ${url}`;
                     </div>`;
                 }).join('');
 
-                // Render painel ativo com Link Geral + 6 Links Individuais Curtos
+                // Render painel ativo com Módulo dos Pais + 6 Estúdios Independentes ao vivo
                 const activeChk = checklists.find(c => c.id === adminSelectedPublicChecklistId) || checklists[0];
                 if (!activeChk) {
                     activePanel.classList.add('hidden');
@@ -8459,21 +9675,30 @@ ${url}`;
                 }
 
                 const operators = normalizePublicOperators(activeChk.operators);
-                const totalAlunos = Array.isArray(activeChk.alunos) ? activeChk.alunos.length : 0;
+                const alunosArr = Array.isArray(activeChk.alunos) ? activeChk.alunos : [];
+                const totalAlunos = alunosArr.length;
+                const parentUrl = buildParentQueueShareUrl(activeChk.id);
 
                 const operatorCardsHtml = operators.map((opName, idx) => {
                     const slotNum = idx + 1;
                     const opKey = `op_${slotNum}`;
                     const opCloud = adminPublicOperatorsMap[opKey];
-                    const marcados = opCloud ? Object.values(opCloud.checks || {}).filter(v => v && v.checked).length : 0;
+                    const summary = getStudioQueueSummary(opCloud?.checks || {}, alunosArr);
+                    const marcados = summary.finished.length;
                     const pct = totalAlunos > 0 ? Math.round((marcados / totalAlunos) * 100) : 0;
                     const safeOpName = escapeHtmlSimple(opName).replace(/'/g, "\\'");
                     const shortLink = buildPublicChecklistShareUrl(activeChk, slotNum);
 
+                    const liveStatusLine = summary.inPhoto.length > 0
+                        ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">📸 Em fotos: ${escapeHtmlSimple(summary.inPhoto[0].aluno.nome)}</span>`
+                        : (summary.inQueue.length > 0
+                            ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">🔔 Próximo: ${escapeHtmlSimple(summary.inQueue[0].aluno.nome)} (${summary.inQueue.length} na fila)</span>`
+                            : `<span class="text-[10px] text-slate-400">Estúdio livre • ${summary.inQueue.length} na fila</span>`);
+
                     return `
                     <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-teal-300 transition">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2 min-w-0">
                                     <span class="w-7 h-7 rounded-lg bg-teal-600 text-white text-xs font-black flex items-center justify-center flex-shrink-0">${slotNum}</span>
                                     <span class="font-bold text-sm text-slate-900 truncate">${escapeHtmlSimple(opName)}</span>
@@ -8483,7 +9708,11 @@ ${url}`;
                             <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
                                 <div class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
                             </div>
-                            <p class="text-[10px] text-slate-500 mt-1.5 truncate font-mono" title="${escapeHtmlSimple(shortLink)}">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                ${liveStatusLine}
+                                ${summary.inPhoto.length > 0 && summary.inQueue.length > 0 ? `<span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">+${summary.inQueue.length} fila</span>` : ''}
+                            </div>
+                            <p class="text-[10px] text-slate-400 truncate font-mono" title="${escapeHtmlSimple(shortLink)}">
                                 ${escapeHtmlSimple(shortLink)}
                             </p>
                         </div>
@@ -8496,7 +9725,7 @@ ${url}`;
                                 <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
                             </button>
                             <button type="button" onclick="window.app.openPublicChecklistNewTab('${activeChk.id}', ${slotNum})" class="py-1.5 px-2 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition">
-                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir Aba
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir Estúdio
                             </button>
                             <button type="button" onclick="window.app.openPublicOperatorDetailModal('${activeChk.id}', '${opKey}', '${safeOpName}')" class="py-1.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition">
                                 <i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver Checks
@@ -8512,7 +9741,7 @@ ${url}`;
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Acessos Personalizados Extras (${extraOps.length})</h4>
                         <div class="flex flex-wrap gap-2">
                             ${extraOps.map(op => {
-                                const m = Object.values(op.checks || {}).filter(v => v && v.checked).length;
+                                const m = getStudioQueueSummary(op.checks || {}, alunosArr).finished.length;
                                 const safeName = escapeHtmlSimple(op.operatorName || op.id).replace(/'/g, "\\'");
                                 return `<button type="button" onclick="window.app.openPublicOperatorDetailModal('${activeChk.id}', '${escapeHtmlSimple(op.id)}', '${safeName}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-semibold flex items-center gap-2 transition">
                                     <span>👤 ${escapeHtmlSimple(op.operatorName || op.id)}</span>
@@ -8524,31 +9753,59 @@ ${url}`;
 
                 activePanel.classList.remove('hidden');
                 activePanel.innerHTML = `
+                    <!-- DESTAQUE: MÓDULO DOS PAIS (FILA AO VIVO + NOTIFICAÇÃO + QR CODE MESAS) -->
+                    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-5 sm:p-6 rounded-2xl shadow-md space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="space-y-1">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-black uppercase tracking-wider">
+                                    <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Módulo dos Pais (Sem Login)
+                                </span>
+                                <h3 class="text-lg sm:text-xl font-black">Acompanhamento da Fila nas Mesas</h3>
+                                <p class="text-xs text-blue-100 max-w-xl">
+                                    Envie este link único para os pais ou imprima o QR Code das mesas. Cada responsável escolhe o nome do filho(a), vê sua ordem na fila ao vivo e recebe <strong>notificação no celular</strong> assim que for o próximo!
+                                </p>
+                                <p class="text-[11px] font-mono bg-white/10 px-2.5 py-1 rounded-lg inline-block mt-1 break-all">${escapeHtmlSimple(parentUrl)}</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2 flex-shrink-0">
+                                <button type="button" onclick="window.app.copyParentQueueLink('${activeChk.id}')" class="bg-white hover:bg-blue-50 text-blue-900 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition shadow-xs">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Link Pais
+                                </button>
+                                <button type="button" onclick="window.app.shareParentQueueWhatsApp('${activeChk.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-white px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition shadow-xs">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Grupo WhatsApp
+                                </button>
+                                <button type="button" onclick="window.app.openParentQueueNewTab('${activeChk.id}')" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir Tela Pais
+                                </button>
+                                <button type="button" onclick="window.app.printParentQueueQRPoster('${activeChk.id}')" class="bg-amber-400 hover:bg-amber-300 text-amber-950 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition shadow-xs">
+                                    <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR Code Mesas
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PAINEL DOS 6 ESTÚDIOS (ASSISTENTES) -->
                     <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-teal-200 space-y-5">
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
                             <div>
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 flex items-center gap-1">
-                                    <i data-lucide="link-2" class="w-3.5 h-3.5"></i> Checklist Ativo para Compartilhamento Sem Login
+                                    <i data-lucide="camera" class="w-3.5 h-3.5"></i> Controle dos Estúdios (Assistentes Sem Login)
                                 </span>
                                 <h3 class="text-lg font-black text-slate-900 mt-0.5">${escapeHtmlSimple(activeChk.titulo || 'Checklist')}</h3>
                                 <p class="text-xs text-slate-500">${escapeHtmlSimple(activeChk.turmaNome || 'Todas as Turmas')} • <strong>${totalAlunos} aluno(s)</strong></p>
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" onclick="window.app.copyPublicChecklistLink('${activeChk.id}', null)" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-xs">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Link Geral
-                                </button>
-                                <button type="button" onclick="window.app.sharePublicChecklistWhatsApp('${activeChk.id}', null)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-xs">
-                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Enviar Link Geral
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Link Geral Equipe
                                 </button>
                                 <button type="button" onclick="window.app.openPublicChecklistNewTab('${activeChk.id}', null)" class="bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir Aba Sem Login
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir Aba Equipe
                                 </button>
                             </div>
                         </div>
 
                         <div>
                             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3 flex items-center gap-1.5">
-                                <i data-lucide="users" class="w-4 h-4 text-teal-600"></i> 6 Acessos Simultâneos Independentes (Envie 1 link curto para cada pessoa):
+                                <i data-lucide="users" class="w-4 h-4 text-teal-600"></i> 6 Estúdios Simultâneos Independentes (Chegada → Início de Foto → Fim de Foto):
                             </h4>
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                                 ${operatorCardsHtml}
@@ -8561,7 +9818,7 @@ ${url}`;
                 lucide.createIcons();
             }
 
-            // Submit do formulário de publicação de Checklist Sem Login
+            // Submit do formulário de publicação de Checklist / Estúdios Sem Login
             const formPublicChecklist = document.getElementById('form-public-checklist');
             if (formPublicChecklist) {
                 formPublicChecklist.addEventListener('submit', async function(e) {
@@ -8573,7 +9830,7 @@ ${url}`;
                     const filtroContrato = document.getElementById('pub-admin-filtro').value || 'ALL';
                     const operators = [1, 2, 3, 4, 5, 6].map(n => {
                         const v = document.getElementById(`pub-admin-op-${n}`)?.value.trim();
-                        return v || `Pessoa ${n}`;
+                        return v || `Estúdio ${n}`;
                     });
 
                     const alunosFiltrados = dbState.alunos
@@ -8630,9 +9887,9 @@ ${url}`;
                         subscribeAdminPublicOperators(shareId);
                         document.getElementById('pub-admin-titulo').value = '';
                         if (publicCloudSaved) {
-                            alert(`✅ Checklist "${titulo}" publicado com ${alunosFiltrados.length} alunos!\n\nOs 6 links curtos independentes já estão prontos para enviar no WhatsApp.`);
+                            alert(`✅ Sessão "${titulo}" publicada com ${alunosFiltrados.length} alunos!\n\nOs 6 links dos estúdios e o Link/QR Code dos Pais já estão prontos abaixo.`);
                         } else {
-                            alert(`⚠️ Checklist salvo, mas o Firebase bloqueou a coleção pública (public_checklists).\n\nExpanda a caixa "Regra do Firebase" abaixo, copie a regra e cole no Firebase Console → Firestore → Regras para que os 6 links curtos abram nos celulares sem login.`);
+                            alert(`⚠️ Sessão salva, mas o Firebase bloqueou a coleção pública (public_checklists).\n\nExpanda a caixa "Regra do Firebase" abaixo, copie a regra e cole no Firebase Console → Firestore → Regras.`);
                         }
                     } catch (err) {
                         console.error('Erro ao publicar checklist sem login:', err);
@@ -8641,10 +9898,11 @@ ${url}`;
                 });
             }
 
-            // Detectar abertura direta via Link Público Sem Login (?checklist=... ou ?modo=checklist)
+            // Detectar abertura direta via Link Público Sem Login (?fila=..., ?checklist=..., ?modo=fila ou ?modo=checklist)
             (function initPublicChecklistFromUrl() {
                 try {
                     const params = new URLSearchParams(window.location.search);
+                    const filaId = params.get('fila');
                     const checklistId = params.get('checklist');
                     const pessoaParam = params.get('p') || params.get('pessoa');
                     const modo = params.get('modo');
@@ -8653,17 +9911,21 @@ ${url}`;
                         encodedData = window.location.hash.split('d=')[1].split('&')[0];
                     }
 
-                    if (checklistId || encodedData) {
+                    if (filaId) {
+                        window.app.enterParentQueueMode({ shareId: filaId });
+                    } else if (checklistId || encodedData) {
                         window.app.enterPublicChecklistMode({
                             shareId: checklistId,
                             encodedData,
                             pessoaParam
                         });
+                    } else if (modo === 'fila') {
+                        window.app.switchLoginTab('fila');
                     } else if (modo === 'checklist') {
                         window.app.switchLoginTab('checklist');
                     }
                 } catch (e) {
-                    console.warn('Aviso ao verificar URL de checklist público:', e);
+                    console.warn('Aviso ao verificar URL pública:', e);
                 }
             })();
 

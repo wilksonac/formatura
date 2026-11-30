@@ -2639,6 +2639,7 @@
             let adminSelectedPublicChecklistId = null;
             let unsubscribePublicDoc = null;
             let unsubscribePublicOp = null;
+            let unsubscribePublicAllOps = null;
             let unsubscribeAdminPublicOps = null;
             let unsubscribeParentDoc = null;
             let unsubscribeParentOps = null;
@@ -2659,11 +2660,38 @@
                 operatorKey: null,
                 operatorName: null,
                 checks: {},
+                allStudiosMap: {}, // { op_1: { operatorName, checks }, ... } para detectar conflito entre estúdios
                 search: '',
                 filter: 'ALL', // 'ALL' | 'PENDING' | 'QUEUE' | 'DONE'
                 sortPendingFirst: false,
                 cloudConnected: false
             };
+
+            function getStudentActiveInOtherStudio(alunoId) {
+                if (!alunoId || !publicChecklistState.allStudiosMap) return null;
+                const currentOpKey = publicChecklistState.operatorKey;
+                const allAlunos = Array.isArray(publicChecklistState.alunos) ? publicChecklistState.alunos : [];
+                const opsList = Array.isArray(publicChecklistState.operators) ? publicChecklistState.operators : [];
+
+                for (const [opKey, opDoc] of Object.entries(publicChecklistState.allStudiosMap)) {
+                    if (!opDoc || opKey === currentOpKey || !opDoc.checks) continue;
+                    const entry = opDoc.checks[alunoId];
+                    const st = getStudentQueueStatus(entry);
+                    if (st === 'EM_FOTOS' || st === 'NA_FILA') {
+                        const slotMatch = /^op_(\d+)$/.exec(opKey);
+                        const defaultName = slotMatch ? (opsList[parseInt(slotMatch[1], 10) - 1] || `Estúdio ${slotMatch[1]}`) : opKey;
+                        const studioName = opDoc.operatorName || defaultName;
+                        if (st === 'EM_FOTOS') {
+                            return { opKey, studioName, status: 'EM_FOTOS', pos: null, label: 'fazendo fotos agora' };
+                        }
+                        const summary = getStudioQueueSummary(opDoc.checks, allAlunos);
+                        const qIdx = summary.inQueue.findIndex(item => item.aluno.id === alunoId);
+                        const pos = qIdx >= 0 ? qIdx + 1 : 1;
+                        return { opKey, studioName, status: 'NA_FILA', pos, label: `na fila (Posição #${pos})` };
+                    }
+                }
+                return null;
+            }
             let parentQueueState = {
                 shareId: null,
                 titulo: 'Fila das Fotos ao Vivo',
@@ -7892,8 +7920,10 @@ WhatsApp: (81) 98845-6625`;
                     // Parar listeners públicos anteriores
                     if (unsubscribePublicDoc) { unsubscribePublicDoc(); unsubscribePublicDoc = null; }
                     if (unsubscribePublicOp) { unsubscribePublicOp(); unsubscribePublicOp = null; }
+                    if (unsubscribePublicAllOps) { unsubscribePublicAllOps(); unsubscribePublicAllOps = null; }
                     if (unsubscribeParentDoc) { unsubscribeParentDoc(); unsubscribeParentDoc = null; }
                     if (unsubscribeParentOps) { unsubscribeParentOps(); unsubscribeParentOps = null; }
+                    publicChecklistState.allStudiosMap = {};
 
                     // Mostrar tela pública do assistente e ocultar login / app admin / tela pais
                     const loginOverlay = document.getElementById('login-overlay');
@@ -8034,6 +8064,16 @@ WhatsApp: (81) 98845-6625`;
                             publicChecklistState.cloudConnected = false;
                             updatePublicSyncBadge();
                         });
+
+                        // Monitora os outros estúdios em tempo real para avisar sobre aluno já em fila/fotos em outro estúdio
+                        unsubscribePublicAllOps = onSnapshot(collection(db, 'public_checklists', shareId, 'operadores'), (snap) => {
+                            const map = {};
+                            snap.docs.forEach(d => {
+                                map[d.id] = { id: d.id, ...d.data() };
+                            });
+                            publicChecklistState.allStudiosMap = map;
+                            renderPublicChecklistUI();
+                        }, () => {});
                     }
 
                     // Definir qual das 6 pessoas independentes está usando
@@ -8077,6 +8117,8 @@ WhatsApp: (81) 98845-6625`;
                     isPublicChecklistMode = false;
                     if (unsubscribePublicDoc) { unsubscribePublicDoc(); unsubscribePublicDoc = null; }
                     if (unsubscribePublicOp) { unsubscribePublicOp(); unsubscribePublicOp = null; }
+                    if (unsubscribePublicAllOps) { unsubscribePublicAllOps(); unsubscribePublicAllOps = null; }
+                    publicChecklistState.allStudiosMap = {};
 
                     const pubView = document.getElementById('public-checklist-view');
                     if (pubView) pubView.classList.add('hidden');
@@ -8261,6 +8303,17 @@ WhatsApp: (81) 98845-6625`;
                         window.app.openPublicOperatorPicker(true);
                         return;
                     }
+                    const conflict = getStudentActiveInOtherStudio(alunoId);
+                    if (conflict) {
+                        const alunoObj = (publicChecklistState.alunos || []).find(a => a.id === alunoId);
+                        const nomeAluno = alunoObj?.nome || 'Este aluno';
+                        const ok = confirm(
+                            `⚠️ ATENÇÃO: ${nomeAluno} já está ${conflict.label} no ${conflict.studioName}!\n\n` +
+                            `Para evitar colisões de chamadas e filas duplicadas, o ideal é finalizar lá primeiro.\n\n` +
+                            `Deseja incluir na fila deste estúdio mesmo assim?`
+                        );
+                        if (!ok) return;
+                    }
                     const now = Date.now();
                     const hora = new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
                     const callLimit = normalizeCallQueueLimit(publicChecklistState.callQueueLimit);
@@ -8287,6 +8340,16 @@ WhatsApp: (81) 98845-6625`;
                     if (!publicChecklistState.operatorKey) {
                         window.app.openPublicOperatorPicker(true);
                         return;
+                    }
+                    const conflict = getStudentActiveInOtherStudio(alunoId);
+                    if (conflict) {
+                        const alunoObj = (publicChecklistState.alunos || []).find(a => a.id === alunoId);
+                        const nomeAluno = alunoObj?.nome || 'Este aluno';
+                        const ok = confirm(
+                            `⚠️ ATENÇÃO: ${nomeAluno} consta como ${conflict.label} no ${conflict.studioName}!\n\n` +
+                            `Deseja iniciar as fotos neste estúdio mesmo assim?`
+                        );
+                        if (!ok) return;
                     }
                     const now = Date.now();
                     const hora = new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -9280,8 +9343,12 @@ ${url}`;
                     const semContratoBadge = aluno.temContrato === false
                         ? '<span class="px-1.5 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded">Sem Contrato</span>'
                         : '';
+                    const otherStudioConflict = (st === 'PENDENTE' || st === 'NA_FILA') ? getStudentActiveInOtherStudio(aluno.id) : null;
+                    const otherStudioBadge = otherStudioConflict
+                        ? `<span class="px-2 py-0.5 ${otherStudioConflict.status === 'EM_FOTOS' ? 'bg-purple-100 text-purple-800 border border-purple-200' : 'bg-orange-100 text-orange-800 border border-orange-200'} text-[10px] font-black rounded-full">⚠️ ${otherStudioConflict.status === 'EM_FOTOS' ? 'Em Fotos' : `Na fila (#${otherStudioConflict.pos})`} no ${escapeHtmlSimple(otherStudioConflict.studioName)}</span>`
+                        : '';
 
-                    let cardCls = 'bg-white border-slate-200 hover:border-teal-300';
+                    let cardCls = otherStudioConflict ? 'bg-orange-50/35 border-orange-200 hover:border-orange-300' : 'bg-white border-slate-200 hover:border-teal-300';
                     let badgeHtml = '';
                     let actionsHtml = '';
                     let timeSubtitle = '';
@@ -9339,6 +9406,7 @@ ${url}`;
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <p class="text-sm sm:text-base font-bold truncate ${st === 'FINALIZADO' ? 'text-emerald-950 line-through decoration-emerald-500/60' : 'text-slate-900'}">${escapeHtmlSimple(aluno.nome)}</p>
                                 ${badgeHtml}
+                                ${otherStudioBadge}
                                 ${semContratoBadge}
                             </div>
                             <p class="text-xs text-slate-500 truncate mt-0.5">
